@@ -1,0 +1,10 @@
+{"id": 1, "question": "What's the weather like in Boston right now?", "expected_tool_calls": [{"name": "get_weather", "args": {"city": "Boston"}}], "tier": "single_tool"}
+{"id": 2, "question": "What is AAPL's current stock price?", "expected_tool_calls": [{"name": "get_stock_price", "args": {"ticker": "AAPL"}}], "tier": "single_tool"}
+{"id": 3, "question": "Convert 100 USD to EUR.", "expected_tool_calls": [{"name": "convert_currency", "args": {"amount": 100, "from_currency": "USD", "to_currency": "EUR"}}], "tier": "single_tool"}
+{"id": 4, "question": "Look up a quick summary of the Eiffel Tower.", "expected_tool_calls": [{"name": "search_wikipedia", "args": {"query": "Eiffel Tower"}}], "tier": "single_tool"}
+{"id": 5, "question": "What's the weather in Tokyo, and what is GOOG trading at?", "expected_tool_calls": [{"name": "get_weather", "args": {"city": "Tokyo"}}, {"name": "get_stock_price", "args": {"ticker": "GOOG"}}], "tier": "multi_tool"}
+{"id": 6, "question": "Convert 250 EUR to USD, then tell me the weather in Paris.", "expected_tool_calls": [{"name": "convert_currency", "args": {"amount": 250, "from_currency": "EUR", "to_currency": "USD"}}, {"name": "get_weather", "args": {"city": "Paris"}}], "tier": "multi_tool"}
+{"id": 7, "question": "What are MSFT and AAPL currently trading at?", "expected_tool_calls": [{"name": "get_stock_price", "args": {"ticker": "MSFT"}}, {"name": "get_stock_price", "args": {"ticker": "AAPL"}}], "tier": "multi_tool"}
+{"id": 8, "question": "What's 7 times 8?", "expected_tool_calls": [], "tier": "no_tool"}
+{"id": 9, "question": "Write a two-line rhyming poem about the ocean.", "expected_tool_calls": [], "tier": "no_tool"}
+{"id": 10, "question": "In one sentence, explain what a stack data structure is.", "expected_tool_calls": [], "tier": "no_tool"}

@@ -1,0 +1,34 @@
+{
+  "run_id": "20260727-192652__baseline__gpt-4o",
+  "run_batch": "20260727-192652",
+  "run_tag": "interview_synthetic",
+  "agent": "baseline",
+  "model": "gpt-4o",
+  "task": "text2sql",
+  "dataset": "synthetic_dev",
+  "n": 45,
+  "seed": 42,
+  "stratified": true,
+  "db_id_filter": null,
+  "started_at": "2026-07-27T19:24:45",
+  "finished_at": "2026-07-27T19:26:52",
+  "accuracy_by_difficulty": {
+    "simple": {
+      "correct": 18,
+      "total": 18
+    },
+    "moderate": {
+      "correct": 14,
+      "total": 17
+    },
+    "challenging": {
+      "correct": 9,
+      "total": 10
+    }
+  },
+  "overall_accuracy": 0.9111111111111111,
+  "overall_correct": 41,
+  "overall_total": 45,
+  "jsonl_file": "results\\20260727-192652__baseline__gpt-4o.jsonl",
+  "meta_file": "results\\20260727-192652__baseline__gpt-4o_meta.json"
+}

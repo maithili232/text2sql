@@ -1,0 +1,29 @@
+{
+  "run_id": "20260713-012452__self_correction__anthropic:claude-sonnet-5",
+  "run_batch": "20260713-012452",
+  "run_tag": "provider_swap_check2",
+  "agent": "self_correction",
+  "model": "anthropic:claude-sonnet-5",
+  "n": 3,
+  "seed": 42,
+  "stratified": true,
+  "db_id_filter": null,
+  "dev_json": "dev\\dev_20240627\\dev.json",
+  "db_dir": "dev\\dev_20240627\\dev_databases",
+  "started_at": "2026-07-13T01:25:43",
+  "finished_at": "2026-07-13T01:26:00",
+  "accuracy_by_difficulty": {
+    "simple": {
+      "correct": 1,
+      "total": 2
+    },
+    "moderate": {
+      "correct": 1,
+      "total": 1
+    }
+  },
+  "overall_accuracy": 0.6666666666666666,
+  "overall_correct": 2,
+  "overall_total": 3,
+  "jsonl_file": "results\\20260713-012452__self_correction__anthropic-claude-sonnet-5.jsonl"
+}

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 420" font-family="Georgia, 'Times New Roman', serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2f6f5e"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1400" height="420" fill="#f6f3ec"/>
+
+  <text x="50" y="55" font-size="26" font-weight="700" fill="#211d17">BIRD Eval Harness — System Architecture</text>
+  <text x="50" y="80" font-size="15" fill="#6b6459" font-style="italic">Four layers, each with exactly one job — dependency direction only ever points left to right</text>
+
+  <!-- Box 1 -->
+  <rect x="50" y="150" width="280" height="180" rx="8" fill="#ffffff" stroke="#ddd6c6" stroke-width="1.5"/>
+  <text x="190" y="182" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#2f6f5e" text-anchor="middle">task_spec.py</text>
+  <text x="190" y="212" font-size="13.5" fill="#211d17" text-anchor="middle">The contract. TaskSpec</text>
+  <text x="190" y="232" font-size="13.5" fill="#211d17" text-anchor="middle">bundles agent registry,</text>
+  <text x="190" y="252" font-size="13.5" fill="#211d17" text-anchor="middle">dataset loader, per-item</text>
+  <text x="190" y="272" font-size="13.5" fill="#211d17" text-anchor="middle">runner, and scorer.</text>
+  <text x="190" y="300" font-size="13" fill="#6b6459" font-style="italic" text-anchor="middle">Zero SQL-specific knowledge.</text>
+
+  <!-- Arrow 1 -->
+  <line x1="330" y1="240" x2="386" y2="240" stroke="#2f6f5e" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Box 2 -->
+  <rect x="390" y="150" width="280" height="180" rx="8" fill="#ffffff" stroke="#ddd6c6" stroke-width="1.5"/>
+  <text x="530" y="182" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#2f6f5e" text-anchor="middle">bird_agents.py</text>
+  <text x="530" y="200" font-family="Consolas, Menlo, monospace" font-size="12" fill="#6b6459" text-anchor="middle">(+ tool_use_agents.py)</text>
+  <text x="530" y="226" font-size="13.5" fill="#211d17" text-anchor="middle">The agent library. Five</text>
+  <text x="530" y="246" font-size="13.5" fill="#211d17" text-anchor="middle">LangGraph agents sharing</text>
+  <text x="530" y="266" font-size="13.5" fill="#211d17" text-anchor="middle">one state shape and</text>
+  <text x="530" y="286" font-size="13.5" fill="#211d17" text-anchor="middle">output contract.</text>
+  <text x="530" y="310" font-size="13" fill="#6b6459" font-style="italic" text-anchor="middle">Owns the failure taxonomy.</text>
+
+  <!-- Arrow 2 -->
+  <line x1="670" y1="240" x2="726" y2="240" stroke="#2f6f5e" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Box 3 -->
+  <rect x="730" y="150" width="280" height="180" rx="8" fill="#ffffff" stroke="#ddd6c6" stroke-width="1.5"/>
+  <text x="870" y="182" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#2f6f5e" text-anchor="middle">bird_harness.py</text>
+  <text x="870" y="212" font-size="13.5" fill="#211d17" text-anchor="middle">The generic engine.</text>
+  <text x="870" y="232" font-size="13.5" fill="#211d17" text-anchor="middle">evaluate(), stratified</text>
+  <text x="870" y="252" font-size="13.5" fill="#211d17" text-anchor="middle">sampling cache, and Run</text>
+  <text x="870" y="272" font-size="13.5" fill="#211d17" text-anchor="middle">persistence.</text>
+  <text x="870" y="300" font-size="13" fill="#6b6459" font-style="italic" text-anchor="middle">Never imports task-specific code.</text>
+
+  <!-- Arrow 3 -->
+  <line x1="1010" y1="240" x2="1066" y2="240" stroke="#2f6f5e" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Box 4 -->
+  <rect x="1070" y="150" width="280" height="180" rx="8" fill="#ffffff" stroke="#ddd6c6" stroke-width="1.5"/>
+  <text x="1210" y="182" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#2f6f5e" text-anchor="middle">bird_sql_agent.py</text>
+  <text x="1210" y="200" font-family="Consolas, Menlo, monospace" font-size="12" fill="#6b6459" text-anchor="middle">(+ bird_eval_report.py)</text>
+  <text x="1210" y="226" font-size="13.5" fill="#211d17" text-anchor="middle">Thin CLI + offline</text>
+  <text x="1210" y="246" font-size="13.5" fill="#211d17" text-anchor="middle">reporting. Cross-run</text>
+  <text x="1210" y="266" font-size="13.5" fill="#211d17" text-anchor="middle">comparison tables and</text>
+  <text x="1210" y="286" font-size="13.5" fill="#211d17" text-anchor="middle">failure-mode breakdown.</text>
+  <text x="1210" y="310" font-size="13" fill="#6b6459" font-style="italic" text-anchor="middle">Saves a comparison chart.</text>
+
+  <text x="700" y="385" font-size="13.5" fill="#6b6459" text-anchor="middle" font-style="italic">The engine never reaches into an agent's internals — it only ever touches TaskSpec.</text>
+</svg>

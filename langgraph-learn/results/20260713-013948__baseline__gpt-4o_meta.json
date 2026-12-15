@@ -1,0 +1,29 @@
+{
+  "run_id": "20260713-013948__baseline__gpt-4o",
+  "run_batch": "20260713-013948",
+  "run_tag": "harness_api_check",
+  "agent": "baseline",
+  "model": "gpt-4o",
+  "dataset": "bird_dev",
+  "n": 3,
+  "seed": 42,
+  "stratified": true,
+  "db_id_filter": null,
+  "started_at": "2026-07-13T01:39:38",
+  "finished_at": "2026-07-13T01:39:48",
+  "accuracy_by_difficulty": {
+    "simple": {
+      "correct": 1,
+      "total": 2
+    },
+    "moderate": {
+      "correct": 1,
+      "total": 1
+    }
+  },
+  "overall_accuracy": 0.6666666666666666,
+  "overall_correct": 2,
+  "overall_total": 3,
+  "jsonl_file": "results\\20260713-013948__baseline__gpt-4o.jsonl",
+  "meta_file": "results\\20260713-013948__baseline__gpt-4o_meta.json"
+}

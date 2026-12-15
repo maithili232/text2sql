@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1100" font-family="Georgia, 'Times New Roman', serif">
+  <defs>
+    <marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2f6f5e"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1600" height="1100" fill="#f6f3ec"/>
+
+  <text x="40" y="45" font-size="26" font-weight="700" fill="#211d17">The Five Agents — Graph Shapes</text>
+  <text x="40" y="70" font-size="15" fill="#6b6459" font-style="italic">Same underlying model on every arm — architecture is the only variable under test</text>
+
+  <!-- ============ ROW 1 — baseline ============ -->
+  <text x="40" y="118" font-size="16" font-weight="700" fill="#2f6f5e">baseline</text>
+  <text x="40" y="138" font-size="12.5" fill="#6b6459" font-style="italic">single-shot, no repair</text>
+
+  <rect x="260" y="90" width="150" height="70" rx="35" fill="#dbe9e3" stroke="#2f6f5e" stroke-width="1.5"/>
+  <text x="335" y="130" font-family="Consolas, Menlo, monospace" font-size="13" font-weight="700" fill="#2f6f5e" text-anchor="middle">START</text>
+  <line x1="410" y1="125" x2="436" y2="125" stroke="#2f6f5e" stroke-width="2" marker-end="url(#arrow2)"/>
+
+  <rect x="440" y="90" width="150" height="70" rx="8" fill="#ffffff" stroke="#ddd6c6" stroke-width="1.5"/>
+  <text x="515" y="130" font-family="Consolas, Menlo, monospace" font-size="11.5" fill="#211d17" text-anchor="middle">schema_retriever</text>
+  <line x1="590" y1="125" x2="616" y2="125" stroke="#2f6f5e" stroke-width="2" marker-end="url(#arrow2)"/>
+
+  <rect x="620" y="90" width="150" height="70" rx="8" fill="#ffffff" stroke="#ddd6c6" stroke-width="1.5"/>
+  <text x="695" y="130" font-family="Consolas, Menlo, monospace" font-size="11.5" fill="#211d17" text-anchor="middle">sql_generator</text>
+  <line x1="770" y1="125" x2="796" y2="125" stroke="#2f6f5e" stroke-width="2" marker-end="url(#arrow2)"/>
+
+  <rect x="800" y="90" width="150" height="70" rx="8" fill="#ffffff" stroke="#ddd6c6" stroke-width="1.5"/>
+  <text x="875" y="130" font-family="Consolas, Menlo, monospace" font-size="11.5" fill="#211d17" text-anchor="middle">sql_executor</text>
+  <line x1="950" y1="125" x2="976" y2="125" stroke="#2f6f5e" stroke-width="2" marker-end="url(#arrow2)"/>
+
+  <rect x="980" y="90" width="150" height="70" rx="35" fill="#dbe9e3" stroke="#2f6f5e" stroke-width="1.5"/>
+  <text x="1055" y="130" font-family="Consolas, Menlo, monospace" font-size="13" font-weight="700" fill="#2f6f5e" text-anchor="middle">END</text>
+
+  <!-- ============ ROW 2 — self_correction ============ -->
+  <text x="40" y="308" font-size="16" font-weight="700" fill="#2f6f5e">self_correction</text>
+  <text x="40" y="328" font-size="12.5" fill="#6b6459" font-style="italic">generate / execute / fix loop</text>
+
+  <rect x="260" y="280" width="150" height="70" rx="35" fill="#dbe9e3" stroke="#2f6f5e" stroke-width="1.5"/>
+  <text x="335" y="320" font-family="Consolas, Menlo, monospace" font-size="13" font-weight="700" fill="#2f6f5e" text-anchor="middle">START</text>
+  <line x1="410" y1="315" x2="436" y2="315" stroke="#2f6f5e" stroke-width="2" marker-end="url(#arrow2)"/>
+
+  <rect x="440" y="280" width="150" height="70" rx="8" fill="#ffffff" stroke="#ddd6c6" stroke-width="1.5"/>
+  <text x="515" y="320" font-family="Consolas, Menlo, monospace" font-size="11.5" fill="#211d17" text-anchor="middle">schema_retriever</text>
+  <line x1="590" y1="315" x2="616" y2="315" stroke="#2f6f5e" stroke-width="2" marker-end="url(#arrow2)"/>
+
+  <rect x="620" y="280" width="150" height="70" rx="8" fill="#ffffff" stroke="#ddd6c6" stroke-width="1.5"/>
+  <text x="695" y="320" font-family="Consolas, Menlo, monospace" font-size="11.5" fill="#211d17" text-anchor="middle">sql_generator</text>
+  <line x1="770" y1="315" x2="796" y2="315" stroke="#2f6f5e" stroke-width="2" marker-end="url(#arrow2)"/>
+
+  <rect x="800" y="280" width="150" height="70" rx="8" fill="#ffffff" stroke="#ddd6c6" stroke-width="1.5"/>
+  <text x="875" y="320" font-family="Consolas, Menlo, monospace" font-size="11.5" fill="#211d17" text-anchor="middle">sql_executor</text>
+  <line x1="950" y1="315" x2="976" y2="315" stroke="#2f6f5e" stroke-width="2" marker-end="url(#arrow2)"/>
+
+  <rect x="980" y="280" width="150" height="70" rx="35" fill="#dbe9e3" stroke="#2f6f5e" stroke-width="1.5"/>
+  <text x="1055" y="320" font-family="Consolas, Menlo, monospace" font-size="13" font-weight="700" fill="#2f6f5e" text-anchor="middle">END</text>
+
+  <line x1="875" y1="350" x2="875" y2="372" stroke="#a89f8a" stroke-width="1.5" stroke-dasharray="3,3"/>
+  <text x="875" y="390" font-size="13" text-anchor="middle"><tspan fill="#2f6f5e" font-weight="700">&#8635;</tspan> <tspan fill="#6b6459">sql_fixer — retries on error, &#8804;3&#215;</tspan></text>
+
+  <!-- ============ ROW 3 — schema_linking ============ -->
+  <text x="40" y="498" font-size="16" font-weight="700" fill="#2f6f5e">schema_linking</text>
+  <text x="40" y="518" font-size="12.5" fill="#6b6459" font-style="italic">prune schema before gen</text>
+
+  <rect x="260" y="470" width="150" height="70" rx="35" fill="#dbe9e3" stroke="#2f6f5e" stroke-width="1.5"/>
+  <text x="335" y="510" font-family="Consolas, Menlo, monospace" font-size="13" font-weight="700" fill="#2f6f5e" text-anchor="middle">START</text>
+  <line x1="410" y1="505" x2="436" y2="505" stroke="#2f6f5e" stroke-width="2" marker-end="url(#arrow2)"/>
+
+  <rect x="440" y="470" width="150" height="70" rx="8" fill="#ffffff" stroke="#ddd6c6" stroke-width="1.5"/>
+  <text x="515" y="510" font-family="Consolas, Menlo, monospace" font-size="11.5" fill="#211d17" text-anchor="middle">schema_retriever</text>
+  <line x1="590" y1="505" x2="616" y2="505" stroke="#2f6f5e" stroke-width="2" marker-end="url(#arrow2)"/>
+
+  <rect x="620" y="470" width="150" height="70" rx="8" fill="#ffffff" stroke="#ddd6c6" stroke-width="1.5"/>
+  <text x="695" y="510" font-family="Consolas, Menlo, monospace" font-size="11.5" fill="#211d17" text-anchor="middle">schema_linker</text>
+  <line x1="770" y1="505" x2="796" y2="505" stroke="#2f6f5e" stroke-width="2" marker-end="url(#arrow2)"/>
+
+  <rect x="800" y="470" width="150" height="70" rx="8" fill="#ffffff" stroke="#ddd6c6" stroke-width="1.5"/>
+  <text x="875" y="510" font-family="Consolas, Menlo, monospace" font-size="11.5" fill="#211d17" text-anchor="middle">sql_generator</text>
+  <line x1="950" y1="505" x2="976" y2="505" stroke="#2f6f5e" stroke-width="2" marker-end="url(#arrow2)"/>
+
+  <rect x="980" y="470" width="150" height="70" rx="8" fill="#ffffff" stroke="#ddd6c6" stroke-width="1.5"/>
+  <text x="1055" y="510" font-family="Consolas, Menlo, monospace" font-size="11.5" fill="#211d17" text-anchor="middle">sql_executor</text>
+  <line x1="1130" y1="505" x2="1156" y2="505" stroke="#2f6f5e" stroke-width="2" marker-end="url(#arrow2)"/>
+
+  <rect x="1160" y="470" width="150" height="70" rx="35" fill="#dbe9e3" stroke="#2f6f5e" stroke-width="1.5"/>
+  <text x="1235" y="510" font-family="Consolas, Menlo, monospace" font-size="13" font-weight="700" fill="#2f6f5e" text-anchor="middle">END</text>
+
+  <line x1="1055" y1="540" x2="1055" y2="562" stroke="#a89f8a" stroke-width="1.5" stroke-dasharray="3,3"/>
+  <text x="1055" y="580" font-size="13" text-anchor="middle"><tspan fill="#2f6f5e" font-weight="700">&#8635;</tspan> <tspan fill="#6b6459">sql_fixer — retries on error, &#8804;3&#215;</tspan></text>
+
+  <!-- ============ ROW 4 — self_consistency ============ -->
+  <text x="40" y="688" font-size="16" font-weight="700" fill="#2f6f5e">self_consistency</text>
+  <text x="40" y="708" font-size="12.5" fill="#6b6459" font-style="italic">sample k=5, majority vote</text>
+
+  <rect x="260" y="660" width="150" height="70" rx="35" fill="#dbe9e3" stroke="#2f6f5e" stroke-width="1.5"/>
+  <text x="335" y="700" font-family="Consolas, Menlo, monospace" font-size="13" font-weight="700" fill="#2f6f5e" text-anchor="middle">START</text>
+  <line x1="410" y1="695" x2="436" y2="695" stroke="#2f6f5e" stroke-width="2" marker-end="url(#arrow2)"/>
+
+  <rect x="440" y="660" width="150" height="70" rx="8" fill="#ffffff" stroke="#ddd6c6" stroke-width="1.5"/>
+  <text x="515" y="700" font-family="Consolas, Menlo, monospace" font-size="11.5" fill="#211d17" text-anchor="middle">schema_retriever</text>
+  <line x1="590" y1="695" x2="616" y2="695" stroke="#2f6f5e" stroke-width="2" marker-end="url(#arrow2)"/>
+
+  <rect x="620" y="660" width="150" height="70" rx="8" fill="#ffffff" stroke="#ddd6c6" stroke-width="1.5"/>
+  <text x="695" y="694" font-family="Consolas, Menlo, monospace" font-size="11.5" fill="#211d17" text-anchor="middle">sample_and_vote</text>
+  <text x="695" y="712" font-size="10.5" fill="#6b6459" text-anchor="middle">(k=5, no repair)</text>
+  <line x1="770" y1="695" x2="796" y2="695" stroke="#2f6f5e" stroke-width="2" marker-end="url(#arrow2)"/>
+
+  <rect x="800" y="660" width="150" height="70" rx="35" fill="#dbe9e3" stroke="#2f6f5e" stroke-width="1.5"/>
+  <text x="875" y="700" font-family="Consolas, Menlo, monospace" font-size="13" font-weight="700" fill="#2f6f5e" text-anchor="middle">END</text>
+
+  <line x1="695" y1="730" x2="695" y2="752" stroke="#a89f8a" stroke-width="1.5" stroke-dasharray="3,3"/>
+  <text x="695" y="770" font-size="13" text-anchor="middle" fill="#6b6459">votes by execution result (not text), majority wins</text>
+
+  <!-- ============ ROW 5 — decompose_verify ============ -->
+  <text x="40" y="878" font-size="16" font-weight="700" fill="#2f6f5e">decompose_verify</text>
+  <text x="40" y="898" font-size="12.5" fill="#6b6459" font-style="italic">plan &#8594; verify &#8594; revise</text>
+
+  <rect x="260" y="850" width="150" height="70" rx="35" fill="#dbe9e3" stroke="#2f6f5e" stroke-width="1.5"/>
+  <text x="335" y="890" font-family="Consolas, Menlo, monospace" font-size="13" font-weight="700" fill="#2f6f5e" text-anchor="middle">START</text>
+  <line x1="410" y1="885" x2="436" y2="885" stroke="#2f6f5e" stroke-width="2" marker-end="url(#arrow2)"/>
+
+  <rect x="440" y="850" width="150" height="70" rx="8" fill="#ffffff" stroke="#ddd6c6" stroke-width="1.5"/>
+  <text x="515" y="890" font-family="Consolas, Menlo, monospace" font-size="11.5" fill="#211d17" text-anchor="middle">schema_retriever</text>
+  <line x1="590" y1="885" x2="616" y2="885" stroke="#2f6f5e" stroke-width="2" marker-end="url(#arrow2)"/>
+
+  <rect x="620" y="850" width="150" height="70" rx="8" fill="#ffffff" stroke="#ddd6c6" stroke-width="1.5"/>
+  <text x="695" y="890" font-family="Consolas, Menlo, monospace" font-size="11.5" fill="#211d17" text-anchor="middle">decomposer</text>
+  <line x1="770" y1="885" x2="796" y2="885" stroke="#2f6f5e" stroke-width="2" marker-end="url(#arrow2)"/>
+
+  <rect x="800" y="850" width="150" height="70" rx="8" fill="#ffffff" stroke="#ddd6c6" stroke-width="1.5"/>
+  <text x="875" y="890" font-family="Consolas, Menlo, monospace" font-size="11.5" fill="#211d17" text-anchor="middle">sql_generator</text>
+  <line x1="950" y1="885" x2="976" y2="885" stroke="#2f6f5e" stroke-width="2" marker-end="url(#arrow2)"/>
+
+  <rect x="980" y="850" width="150" height="70" rx="8" fill="#ffffff" stroke="#ddd6c6" stroke-width="1.5"/>
+  <text x="1055" y="890" font-family="Consolas, Menlo, monospace" font-size="11.5" fill="#211d17" text-anchor="middle">sql_executor</text>
+  <line x1="1130" y1="885" x2="1156" y2="885" stroke="#2f6f5e" stroke-width="2" marker-end="url(#arrow2)"/>
+
+  <rect x="1160" y="850" width="150" height="70" rx="8" fill="#ffffff" stroke="#ddd6c6" stroke-width="1.5"/>
+  <text x="1235" y="890" font-family="Consolas, Menlo, monospace" font-size="11.5" fill="#211d17" text-anchor="middle">verifier</text>
+  <line x1="1310" y1="885" x2="1336" y2="885" stroke="#2f6f5e" stroke-width="2" marker-end="url(#arrow2)"/>
+
+  <rect x="1340" y="850" width="150" height="70" rx="35" fill="#dbe9e3" stroke="#2f6f5e" stroke-width="1.5"/>
+  <text x="1415" y="890" font-family="Consolas, Menlo, monospace" font-size="13" font-weight="700" fill="#2f6f5e" text-anchor="middle">END</text>
+
+  <line x1="1055" y1="920" x2="1055" y2="942" stroke="#a89f8a" stroke-width="1.5" stroke-dasharray="3,3"/>
+  <text x="1055" y="960" font-size="13" text-anchor="middle"><tspan fill="#2f6f5e" font-weight="700">&#8635;</tspan> <tspan fill="#6b6459">sql_fixer — execution error, &#8804;3&#215;</tspan></text>
+
+  <line x1="1235" y1="920" x2="1235" y2="942" stroke="#a89f8a" stroke-width="1.5" stroke-dasharray="3,3"/>
+  <text x="1235" y="960" font-size="12.5" text-anchor="middle"><tspan fill="#2f6f5e" font-weight="700">&#8635;</tspan> <tspan fill="#6b6459">sql_reviser — semantic</tspan></text>
+  <text x="1235" y="978" font-size="12.5" text-anchor="middle" fill="#6b6459">fail &#8594; back to sql_executor</text>
+
+  <text x="800" y="1050" font-size="13.5" fill="#6b6459" text-anchor="middle" font-style="italic">Two independent retry loops share one attempts budget — sql_fixer repairs execution errors, sql_reviser repairs semantic mismatches the verifier flags.</text>
+</svg>
