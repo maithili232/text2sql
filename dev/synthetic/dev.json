@@ -1,0 +1,362 @@
+[
+  {
+    "question_id": 1,
+    "db_id": "school_db",
+    "question": "How many students are there in total?",
+    "evidence": "",
+    "SQL": "SELECT COUNT(*) FROM students;",
+    "difficulty": "simple"
+  },
+  {
+    "question_id": 2,
+    "db_id": "school_db",
+    "question": "What is the average GPA of all students?",
+    "evidence": "",
+    "SQL": "SELECT AVG(gpa) FROM students;",
+    "difficulty": "simple"
+  },
+  {
+    "question_id": 3,
+    "db_id": "school_db",
+    "question": "List the names of all schools founded before 1980.",
+    "evidence": "",
+    "SQL": "SELECT school_name FROM schools WHERE founded_year < 1980;",
+    "difficulty": "simple"
+  },
+  {
+    "question_id": 4,
+    "db_id": "school_db",
+    "question": "How many teachers teach Math?",
+    "evidence": "",
+    "SQL": "SELECT COUNT(*) FROM teachers WHERE subject = 'Math';",
+    "difficulty": "simple"
+  },
+  {
+    "question_id": 5,
+    "db_id": "school_db",
+    "question": "What are the names of students older than 17?",
+    "evidence": "",
+    "SQL": "SELECT name FROM students WHERE age > 17;",
+    "difficulty": "simple"
+  },
+  {
+    "question_id": 6,
+    "db_id": "school_db",
+    "question": "How many courses are worth 3 credits?",
+    "evidence": "",
+    "SQL": "SELECT COUNT(*) FROM courses WHERE credits = 3;",
+    "difficulty": "simple"
+  },
+  {
+    "question_id": 7,
+    "db_id": "school_db",
+    "question": "What is the name of the school with the most students?",
+    "evidence": "the school with the most students refers to the school_id with the highest count of students",
+    "SQL": "SELECT s.school_name FROM schools s JOIN students st ON s.school_id = st.school_id GROUP BY s.school_id ORDER BY COUNT(st.student_id) DESC LIMIT 1;",
+    "difficulty": "moderate"
+  },
+  {
+    "question_id": 8,
+    "db_id": "school_db",
+    "question": "For each subject, how many courses are offered?",
+    "evidence": "",
+    "SQL": "SELECT subject, COUNT(*) FROM courses GROUP BY subject;",
+    "difficulty": "moderate"
+  },
+  {
+    "question_id": 9,
+    "db_id": "school_db",
+    "question": "What is the average GPA of students at 'Lincoln High'?",
+    "evidence": "",
+    "SQL": "SELECT AVG(st.gpa) FROM students st JOIN schools s ON st.school_id = s.school_id WHERE s.school_name = 'Lincoln High';",
+    "difficulty": "moderate"
+  },
+  {
+    "question_id": 10,
+    "db_id": "school_db",
+    "question": "How many students received a grade of 'A' in a Math course?",
+    "evidence": "",
+    "SQL": "SELECT COUNT(DISTINCT e.student_id) FROM enrollments e JOIN courses c ON e.course_id = c.course_id WHERE c.subject = 'Math' AND e.grade = 'A';",
+    "difficulty": "moderate"
+  },
+  {
+    "question_id": 11,
+    "db_id": "school_db",
+    "question": "Which teacher teaches the most courses?",
+    "evidence": "",
+    "SQL": "SELECT t.name FROM teachers t JOIN courses c ON t.teacher_id = c.teacher_id GROUP BY t.teacher_id ORDER BY COUNT(c.course_id) DESC LIMIT 1;",
+    "difficulty": "moderate"
+  },
+  {
+    "question_id": 12,
+    "db_id": "school_db",
+    "question": "What is the name of the student with the highest GPA who is enrolled in at least one Science course?",
+    "evidence": "enrolled in a Science course means the student has an enrollment joined to a course with subject = 'Science'",
+    "SQL": "SELECT st.name FROM students st WHERE st.student_id IN (SELECT e.student_id FROM enrollments e JOIN courses c ON e.course_id = c.course_id WHERE c.subject = 'Science') ORDER BY st.gpa DESC LIMIT 1;",
+    "difficulty": "challenging"
+  },
+  {
+    "question_id": 13,
+    "db_id": "school_db",
+    "question": "For each school, what percentage of its students have a GPA above 3.5?",
+    "evidence": "percentage = (number of students with gpa > 3.5 / total number of students at that school) * 100",
+    "SQL": "SELECT s.school_name, CAST(SUM(CASE WHEN st.gpa > 3.5 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(st.student_id) AS pct_high_gpa FROM schools s JOIN students st ON s.school_id = st.school_id GROUP BY s.school_id;",
+    "difficulty": "challenging"
+  },
+  {
+    "question_id": 14,
+    "db_id": "school_db",
+    "question": "Which subject has the highest average grade points, where A=4, B=3, C=2, D=1, F=0?",
+    "evidence": "grade points: A=4, B=3, C=2, D=1, F=0",
+    "SQL": "SELECT c.subject, AVG(CASE e.grade WHEN 'A' THEN 4 WHEN 'B' THEN 3 WHEN 'C' THEN 2 WHEN 'D' THEN 1 ELSE 0 END) AS avg_points FROM enrollments e JOIN courses c ON e.course_id = c.course_id GROUP BY c.subject ORDER BY avg_points DESC LIMIT 1;",
+    "difficulty": "challenging"
+  },
+  {
+    "question_id": 15,
+    "db_id": "school_db",
+    "question": "List the names of teachers who teach at a school where the average student GPA is above 3.0, ordered by hire year descending.",
+    "evidence": "",
+    "SQL": "SELECT DISTINCT t.name FROM teachers t JOIN schools s ON t.school_id = s.school_id WHERE s.school_id IN (SELECT school_id FROM students GROUP BY school_id HAVING AVG(gpa) > 3.0) ORDER BY t.hire_year DESC;",
+    "difficulty": "challenging"
+  },
+  {
+    "question_id": 16,
+    "db_id": "retail_db",
+    "question": "How many customers are there in total?",
+    "evidence": "",
+    "SQL": "SELECT COUNT(*) FROM customers;",
+    "difficulty": "simple"
+  },
+  {
+    "question_id": 17,
+    "db_id": "retail_db",
+    "question": "What is the name of the most expensive product?",
+    "evidence": "",
+    "SQL": "SELECT product_name FROM products ORDER BY price DESC LIMIT 1;",
+    "difficulty": "simple"
+  },
+  {
+    "question_id": 18,
+    "db_id": "retail_db",
+    "question": "How many orders have the status 'completed'?",
+    "evidence": "",
+    "SQL": "SELECT COUNT(*) FROM orders WHERE status = 'completed';",
+    "difficulty": "simple"
+  },
+  {
+    "question_id": 19,
+    "db_id": "retail_db",
+    "question": "List the names of customers in the 'Gold' loyalty tier.",
+    "evidence": "",
+    "SQL": "SELECT name FROM customers WHERE loyalty_tier = 'Gold';",
+    "difficulty": "simple"
+  },
+  {
+    "question_id": 20,
+    "db_id": "retail_db",
+    "question": "How many products are in the 'Electronics' category?",
+    "evidence": "",
+    "SQL": "SELECT COUNT(*) FROM products WHERE category = 'Electronics';",
+    "difficulty": "simple"
+  },
+  {
+    "question_id": 21,
+    "db_id": "retail_db",
+    "question": "How many products have a stock quantity of zero?",
+    "evidence": "",
+    "SQL": "SELECT COUNT(*) FROM products WHERE stock_qty = 0;",
+    "difficulty": "simple"
+  },
+  {
+    "question_id": 22,
+    "db_id": "retail_db",
+    "question": "What is the total revenue generated from all order items?",
+    "evidence": "revenue = sum of quantity * unit_price across all order items",
+    "SQL": "SELECT SUM(quantity * unit_price) FROM order_items;",
+    "difficulty": "moderate"
+  },
+  {
+    "question_id": 23,
+    "db_id": "retail_db",
+    "question": "How many distinct customers have placed at least one order?",
+    "evidence": "",
+    "SQL": "SELECT COUNT(DISTINCT customer_id) FROM orders;",
+    "difficulty": "moderate"
+  },
+  {
+    "question_id": 24,
+    "db_id": "retail_db",
+    "question": "What is the average order value for completed orders?",
+    "evidence": "order value = sum of quantity * unit_price for the items belonging to that order",
+    "SQL": "SELECT AVG(order_total) FROM (SELECT o.order_id, SUM(oi.quantity * oi.unit_price) AS order_total FROM orders o JOIN order_items oi ON o.order_id = oi.order_id WHERE o.status = 'completed' GROUP BY o.order_id);",
+    "difficulty": "moderate"
+  },
+  {
+    "question_id": 25,
+    "db_id": "retail_db",
+    "question": "Which category has the highest total stock quantity?",
+    "evidence": "",
+    "SQL": "SELECT category FROM products GROUP BY category ORDER BY SUM(stock_qty) DESC LIMIT 1;",
+    "difficulty": "moderate"
+  },
+  {
+    "question_id": 26,
+    "db_id": "retail_db",
+    "question": "Which customers have placed more than 3 orders?",
+    "evidence": "",
+    "SQL": "SELECT c.name FROM customers c JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.customer_id HAVING COUNT(o.order_id) > 3;",
+    "difficulty": "moderate"
+  },
+  {
+    "question_id": 27,
+    "db_id": "retail_db",
+    "question": "How many customers signed up in 2023?",
+    "evidence": "",
+    "SQL": "SELECT COUNT(*) FROM customers WHERE signup_year = 2023;",
+    "difficulty": "moderate"
+  },
+  {
+    "question_id": 28,
+    "db_id": "retail_db",
+    "question": "What is the name of the customer who has spent the most money in total, considering only completed orders?",
+    "evidence": "amount spent = sum of quantity * unit_price for order items belonging to that customer's completed orders",
+    "SQL": "SELECT c.name FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN order_items oi ON o.order_id = oi.order_id WHERE o.status = 'completed' GROUP BY c.customer_id ORDER BY SUM(oi.quantity * oi.unit_price) DESC LIMIT 1;",
+    "difficulty": "challenging"
+  },
+  {
+    "question_id": 29,
+    "db_id": "retail_db",
+    "question": "For each loyalty tier, what is the average total spend per customer, considering only completed orders?",
+    "evidence": "a customer's total spend = sum of quantity * unit_price across their completed orders",
+    "SQL": "SELECT c.loyalty_tier, AVG(t.customer_spend) FROM (SELECT o.customer_id, SUM(oi.quantity * oi.unit_price) AS customer_spend FROM orders o JOIN order_items oi ON o.order_id = oi.order_id WHERE o.status = 'completed' GROUP BY o.customer_id) t JOIN customers c ON c.customer_id = t.customer_id GROUP BY c.loyalty_tier;",
+    "difficulty": "challenging"
+  },
+  {
+    "question_id": 30,
+    "db_id": "retail_db",
+    "question": "What is the product name of the best-selling product by total quantity sold across completed orders?",
+    "evidence": "",
+    "SQL": "SELECT p.product_name FROM products p JOIN order_items oi ON p.product_id = oi.product_id JOIN orders o ON oi.order_id = o.order_id WHERE o.status = 'completed' GROUP BY p.product_id ORDER BY SUM(oi.quantity) DESC LIMIT 1;",
+    "difficulty": "challenging"
+  },
+  {
+    "question_id": 31,
+    "db_id": "library_db",
+    "question": "How many books are there in total?",
+    "evidence": "",
+    "SQL": "SELECT COUNT(*) FROM books;",
+    "difficulty": "simple"
+  },
+  {
+    "question_id": 32,
+    "db_id": "library_db",
+    "question": "What are the titles of books published before 1980?",
+    "evidence": "",
+    "SQL": "SELECT title FROM books WHERE publish_year < 1980;",
+    "difficulty": "simple"
+  },
+  {
+    "question_id": 33,
+    "db_id": "library_db",
+    "question": "How many members joined in 2022?",
+    "evidence": "",
+    "SQL": "SELECT COUNT(*) FROM members WHERE join_year = 2022;",
+    "difficulty": "simple"
+  },
+  {
+    "question_id": 34,
+    "db_id": "library_db",
+    "question": "List the names of authors from the United States.",
+    "evidence": "country is stored as 'United States'",
+    "SQL": "SELECT name FROM authors WHERE country = 'United States';",
+    "difficulty": "simple"
+  },
+  {
+    "question_id": 35,
+    "db_id": "library_db",
+    "question": "How many books are in the 'Mystery' genre?",
+    "evidence": "",
+    "SQL": "SELECT COUNT(*) FROM books WHERE genre = 'Mystery';",
+    "difficulty": "simple"
+  },
+  {
+    "question_id": 36,
+    "db_id": "library_db",
+    "question": "How many authors are there in total?",
+    "evidence": "",
+    "SQL": "SELECT COUNT(*) FROM authors;",
+    "difficulty": "simple"
+  },
+  {
+    "question_id": 37,
+    "db_id": "library_db",
+    "question": "How many books has each author written? List author names with their book count.",
+    "evidence": "",
+    "SQL": "SELECT a.name, COUNT(b.book_id) FROM authors a JOIN books b ON a.author_id = b.author_id GROUP BY a.author_id;",
+    "difficulty": "moderate"
+  },
+  {
+    "question_id": 38,
+    "db_id": "library_db",
+    "question": "How many loans are currently outstanding (not yet returned)?",
+    "evidence": "a loan is outstanding if return_date is NULL",
+    "SQL": "SELECT COUNT(*) FROM loans WHERE return_date IS NULL;",
+    "difficulty": "moderate"
+  },
+  {
+    "question_id": 39,
+    "db_id": "library_db",
+    "question": "What is the average price of books in the 'Sci-Fi' genre?",
+    "evidence": "",
+    "SQL": "SELECT AVG(price) FROM books WHERE genre = 'Sci-Fi';",
+    "difficulty": "moderate"
+  },
+  {
+    "question_id": 40,
+    "db_id": "library_db",
+    "question": "Which genre has been loaned out the most times?",
+    "evidence": "",
+    "SQL": "SELECT b.genre FROM books b JOIN loans l ON b.book_id = l.book_id GROUP BY b.genre ORDER BY COUNT(l.loan_id) DESC LIMIT 1;",
+    "difficulty": "moderate"
+  },
+  {
+    "question_id": 41,
+    "db_id": "library_db",
+    "question": "How many distinct members have borrowed a book written by an author from the United Kingdom?",
+    "evidence": "",
+    "SQL": "SELECT COUNT(DISTINCT l.member_id) FROM loans l JOIN books b ON l.book_id = b.book_id JOIN authors a ON b.author_id = a.author_id WHERE a.country = 'United Kingdom';",
+    "difficulty": "moderate"
+  },
+  {
+    "question_id": 42,
+    "db_id": "library_db",
+    "question": "What is the total value of all books in the 'Fantasy' genre?",
+    "evidence": "total value = sum of price",
+    "SQL": "SELECT SUM(price) FROM books WHERE genre = 'Fantasy';",
+    "difficulty": "moderate"
+  },
+  {
+    "question_id": 43,
+    "db_id": "library_db",
+    "question": "What is the name of the member who has borrowed the most books in total?",
+    "evidence": "",
+    "SQL": "SELECT m.name FROM members m JOIN loans l ON m.member_id = l.member_id GROUP BY m.member_id ORDER BY COUNT(l.loan_id) DESC LIMIT 1;",
+    "difficulty": "challenging"
+  },
+  {
+    "question_id": 44,
+    "db_id": "library_db",
+    "question": "For each author, what is the average number of days one of their books stays on loan before being returned? Only consider returned loans.",
+    "evidence": "days on loan = julianday(return_date) - julianday(loan_date)",
+    "SQL": "SELECT a.name, AVG(julianday(l.return_date) - julianday(l.loan_date)) AS avg_days FROM authors a JOIN books b ON a.author_id = b.author_id JOIN loans l ON b.book_id = l.book_id WHERE l.return_date IS NOT NULL GROUP BY a.author_id;",
+    "difficulty": "challenging"
+  },
+  {
+    "question_id": 45,
+    "db_id": "library_db",
+    "question": "Which author born after 1950 has the highest total number of loans across all their books?",
+    "evidence": "",
+    "SQL": "SELECT a.name FROM authors a JOIN books b ON a.author_id = b.author_id JOIN loans l ON b.book_id = l.book_id WHERE a.birth_year > 1950 GROUP BY a.author_id ORDER BY COUNT(l.loan_id) DESC LIMIT 1;",
+    "difficulty": "challenging"
+  }
+]
