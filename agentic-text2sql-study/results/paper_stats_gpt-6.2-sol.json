@@ -1,0 +1,76 @@
+{
+  "model": "gpt-6.2-sol",
+  "rq2": {
+    "corrected_all": {
+      "n": 83,
+      "agents": {
+        "baseline": {
+          "acc_original": 0.5180722891566265,
+          "acc_corrected": 0.6144578313253012,
+          "right_only_under_original": 15,
+          "right_only_under_corrected": 23,
+          "mcnemar_p_orig_vs_corr": 0.2558750795433298
+        },
+        "decompose_verify": {
+          "acc_original": 0.43373493975903615,
+          "acc_corrected": 0.5542168674698795,
+          "right_only_under_original": 12,
+          "right_only_under_corrected": 22,
+          "mcnemar_p_orig_vs_corr": 0.12144948495551944,
+          "interaction_vs_baseline": {
+            "estimate": -0.024096385542168676,
+            "ci95": [
+              -0.0963855421686747,
+              0.03614457831325301
+            ]
+          }
+        }
+      }
+    },
+    "corrected_result_changed": {
+      "n": 51,
+      "agents": {
+        "baseline": {
+          "acc_original": 0.29411764705882354,
+          "acc_corrected": 0.45098039215686275,
+          "right_only_under_original": 15,
+          "right_only_under_corrected": 23,
+          "mcnemar_p_orig_vs_corr": 0.2558750795433298
+        },
+        "decompose_verify": {
+          "acc_original": 0.23529411764705882,
+          "acc_corrected": 0.43137254901960786,
+          "right_only_under_original": 12,
+          "right_only_under_corrected": 22,
+          "mcnemar_p_orig_vs_corr": 0.12144948495551944,
+          "interaction_vs_baseline": {
+            "estimate": -0.0392156862745098,
+            "ci95": [
+              -0.1568627450980392,
+              0.058823529411764705
+            ]
+          }
+        }
+      }
+    }
+  },
+  "rq3": null,
+  "repair": {
+    "baseline": {
+      "n": 200,
+      "extra_stage_fired": 0,
+      "acc_when_fired": null,
+      "baseline_acc_on_same_questions": null,
+      "mean_cost_usd": 0.00407986,
+      "mean_tokens": 1755.73
+    },
+    "decompose_verify": {
+      "n": 200,
+      "extra_stage_fired": 7,
+      "acc_when_fired": 0.42857142857142855,
+      "baseline_acc_on_same_questions": 0.42857142857142855,
+      "mean_cost_usd": 0.01319638,
+      "mean_tokens": 5836.11
+    }
+  }
+}

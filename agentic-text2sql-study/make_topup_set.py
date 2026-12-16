@@ -28,7 +28,10 @@ def main(agent: str, model: str, tags: str) -> None:
         for r in run.records
     }
     missing = [q for q in wanted if str(q) not in done]
-    out = RESULTS_DIR / f"question_set_topup_{agent}.json"
+    # Model-specific name, so a check for one model never overwrites another model's top-up set
+    # (gpt-4o keeps the original name, which its top-up run's metadata references).
+    suffix = "" if model == "gpt-4o" else "_" + model.replace(":", "-")
+    out = RESULTS_DIR / f"question_set_topup_{agent}{suffix}.json"
     out.write_text(json.dumps({"description": f"top-up for {agent}/{model} ({tags})", "all": missing}, indent=1))
     print(f"{agent}/{model}: {len(done & {str(q) for q in wanted})} of {len(wanted)} done, {len(missing)} missing -> {out}")
     print("missing:", missing)

@@ -80,7 +80,7 @@ from langgraph.graph import StateGraph, START, END
 from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 
-from bird_models import get_chat_model, record_usage
+from bird_models import get_chat_model, record_usage, with_structured
 from task_spec import TaskSpec, ScoreResult
 
 
@@ -566,7 +566,7 @@ def build_schema_linking_agent(model_spec: str, temperature: float = 0):
     sql_generator, sql_fixer = _make_sql_nodes(llm)
 
     def schema_linker(state: SQLAgentState) -> dict:
-        linker_llm = llm.with_structured_output(_SchemaLinkResult, include_raw=True)
+        linker_llm = with_structured(llm, _SchemaLinkResult)
         result = linker_llm.invoke([
             SystemMessage(content=(
                 "You are a database schema analyst. Given a full schema and a question, "
@@ -774,7 +774,7 @@ def build_decompose_verify_agent(model_spec: str, temperature: float = 0):
         }
 
     def verifier(state: SQLAgentState) -> dict:
-        verifier_llm = llm.with_structured_output(_VerificationResult, include_raw=True)
+        verifier_llm = with_structured(llm, _VerificationResult)
         sample_rows = (state["execution_result"] or [])[:5]
         result = verifier_llm.invoke([
             SystemMessage(content=_VERIFY_SYSTEM),

@@ -44,14 +44,36 @@ _MISSING_PACKAGE_HINT = {
 # sampling — "temperature 0" agents are not greedy, and self_consistency's
 # higher-temperature sampling is not distinct from the others. Report this.
 _NO_CUSTOM_TEMPERATURE_PROVIDERS = {"anthropic"}
+# OpenAI reasoning-model families accept only the default temperature (verified live:
+# gpt-6.2-sol returns 400 "Only the default (1) value is supported").
+_NO_CUSTOM_TEMPERATURE_OPENAI_PREFIXES = ("gpt-5", "gpt-6", "o1", "o3", "o4")
+
+
+def _accepts_temperature(provider: str, model: str) -> bool:
+    if provider in _NO_CUSTOM_TEMPERATURE_PROVIDERS:
+        return False
+    if provider == "openai" and model.startswith(_NO_CUSTOM_TEMPERATURE_OPENAI_PREFIXES):
+        return False
+    return True
 
 # Current Claude models always think before answering, and thinking tokens count
 # toward max_tokens; a low limit truncates the answer (an empty or partial SQL).
 _DEFAULT_MAX_TOKENS = {"anthropic": 16000}
 
 
+def with_structured(llm, schema):
+    """llm.with_structured_output(schema, include_raw=True), using the method each
+    provider accepts. Newer Claude models (e.g. claude-sonnet-5-5) reject the forced
+    tool_choice that LangChain's default function-calling method sends, so Anthropic
+    models use native JSON-schema structured outputs instead. (The Haiku 5.5 runs
+    predate this and used function calling, which Haiku accepts.)"""
+    if type(llm).__name__ == "ChatAnthropic":
+        return llm.with_structured_output(schema, include_raw=True, method="json_schema")
+    return llm.with_structured_output(schema, include_raw=True)
+
+
 def temperature_supported(spec: str) -> bool:
-    return parse_model_spec(spec)[0] not in _NO_CUSTOM_TEMPERATURE_PROVIDERS
+    return _accepts_temperature(*parse_model_spec(spec))
 
 
 # ---------------------------------------------------------------------------
@@ -62,24 +84,33 @@ def temperature_supported(spec: str) -> bool:
 
 # USD per 1M tokens: (input, output). Cached-input discounts are deliberately
 # ignored, so cost estimates are an upper bound — safe for budgeting.
-# gpt-4o: from memory of OpenAI's list price, NOT verified — check your billing
-# page and override with --price_in/--price_out if it differs.
-# claude-haiku-5-5: Anthropic list price (prompts up to 100K tokens).
+# OpenAI rates verified on developers.openai.com/api/docs/pricing (Dec 2026, Standard tier);
+# Anthropic rates are list prices (claude-haiku-5-5: prompts up to 100K tokens).
 PRICES_PER_MTOK: dict[str, tuple[float, float]] = {
     "openai:gpt-4o": (2.50, 10.00),
+    "openai:gpt-6.2-sol": (2.00, 10.00),
     "anthropic:claude-haiku-5-5": (0.10, 0.50),
     "anthropic:claude-sonnet-5-5": (2.00, 10.00),
     "anthropic:claude-opus-5-5": (4.00, 20.00),
 }
 
-TOKEN_METER = {"input": 0, "output": 0}
+TOKEN_METER = {"input": 0, "output": 0, "refusals": 0}
 
 
 def record_usage(resp) -> int:
-    """Add one LLM response's token usage to TOKEN_METER; return its total tokens."""
+    """Add one LLM response's token usage to TOKEN_METER; return its total tokens.
+
+    Also counts safety refusals (Anthropic stop_reason "refusal", OpenAI finish_reason
+    "content_filter"). No server-side fallback to another model is configured on purpose:
+    a silent model switch would mix two backbones in one result. Refusals are logged
+    per question instead, so they can be reported.
+    """
     usage = getattr(resp, "usage_metadata", None) or {}
     TOKEN_METER["input"] += usage.get("input_tokens", 0)
     TOKEN_METER["output"] += usage.get("output_tokens", 0)
+    meta = getattr(resp, "response_metadata", None) or {}
+    if meta.get("stop_reason") == "refusal" or meta.get("finish_reason") == "content_filter":
+        TOKEN_METER["refusals"] += 1
     return usage.get("total_tokens", 0)
 
 
@@ -106,7 +137,7 @@ def parse_model_spec(spec: str) -> tuple[str, str]:
 def get_chat_model(spec: str, temperature: float = 0, **kwargs) -> BaseChatModel:
     """Resolve a model spec string to a chat model, regardless of provider."""
     provider, model = parse_model_spec(spec)
-    if provider not in _NO_CUSTOM_TEMPERATURE_PROVIDERS:
+    if _accepts_temperature(provider, model):
         kwargs["temperature"] = temperature
     if provider in _DEFAULT_MAX_TOKENS:
         kwargs.setdefault("max_tokens", _DEFAULT_MAX_TOKENS[provider])

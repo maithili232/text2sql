@@ -314,7 +314,7 @@ def evaluate(
             stopped_early = True
             print(f"\nBudget reached (${spent_usd:.2f} of ${budget_usd:.2f}) — stopping after {i} of {len(questions)} questions.")
             break
-        in0, out0 = TOKEN_METER["input"], TOKEN_METER["output"]
+        in0, out0, ref0 = TOKEN_METER["input"], TOKEN_METER["output"], TOKEN_METER["refusals"]
         t0 = time.perf_counter()
         result = task_spec.run_item(graph, item)
         latency_s = time.perf_counter() - t0
@@ -344,6 +344,7 @@ def evaluate(
             "input_tokens": in_tok,
             "output_tokens": out_tok,
             "cost_usd": round(q_cost, 6) if q_cost is not None else None,
+            "refusals": TOKEN_METER["refusals"] - ref0,
             **task_spec.record_extra(item, result, score),
         }
         records.append(record)
@@ -399,6 +400,7 @@ def evaluate(
         "est_cost_usd": round(spent_usd, 4),
         "price_per_mtok": list(price or price_for(model) or []),
         "stopped_early": stopped_early,
+        "refusals": sum(r["refusals"] for r in records),
     }
     if any("correct_original_gold" in r for r in records):
         orig_c = sum(bool(r.get("correct_original_gold")) for r in records)

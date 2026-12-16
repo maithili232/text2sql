@@ -1,0 +1,46 @@
+{
+  "run_id": "20261215-222643__decompose_verify__anthropic:claude-sonnet-5-5",
+  "run_batch": "20261215-222643",
+  "run_tag": "sonnet_v1",
+  "agent": "decompose_verify",
+  "model": "anthropic:claude-sonnet-5-5",
+  "task": "text2sql",
+  "dataset": "bird_minidev",
+  "n": 248,
+  "seed": 42,
+  "stratified": false,
+  "db_id_filter": null,
+  "started_at": "2026-12-15T21:49:25",
+  "finished_at": "2026-12-15T22:26:43",
+  "accuracy_by_difficulty": {
+    "simple": {
+      "correct": 58,
+      "total": 67
+    },
+    "moderate": {
+      "correct": 104,
+      "total": 128
+    },
+    "challenging": {
+      "correct": 38,
+      "total": 53
+    }
+  },
+  "overall_accuracy": 0.8064516129032258,
+  "overall_correct": 200,
+  "overall_total": 248,
+  "jsonl_file": "20261215-222643__decompose_verify__anthropic-claude-sonnet-5-5.jsonl",
+  "question_set": "question_set_minidev_v1.json:all",
+  "input_tokens": 2265003,
+  "output_tokens": 157397,
+  "est_cost_usd": 6.104,
+  "price_per_mtok": [
+    2.0,
+    10.0
+  ],
+  "stopped_early": false,
+  "refusals": 0,
+  "overall_accuracy_original_gold": 0.842741935483871,
+  "overall_correct_original_gold": 209,
+  "meta_file": "20261215-222643__decompose_verify__anthropic-claude-sonnet-5-5_meta.json"
+}

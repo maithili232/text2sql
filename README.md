@@ -4,25 +4,32 @@ Code, data, and per-question outputs for **"Do Agentic Text-to-SQL Pipelines Hel
 Two-Model Study on BIRD with Corrected Labels"** (paper source in
 [`agentic-text2sql-study/paper/`](agentic-text2sql-study/paper/)).
 
-We compare text-to-SQL pipeline architectures with the backbone model held fixed, on two backbones
-(GPT-4o and Claude Haiku 5.5). Every prediction is scored against both the original and an
-expert-corrected gold annotation of BIRD Mini-Dev ([Jin et al., 2026](https://arxiv.org/abs/2601.08778)).
+We compare text-to-SQL pipeline architectures with the backbone model held fixed, on four backbones
+(GPT-4o, GPT-6.2 Sol, Claude Haiku 5.5, Claude Sonnet 5.5). Every prediction is scored against both
+the original and an expert-corrected gold annotation of BIRD Mini-Dev
+([Jin et al., 2026](https://arxiv.org/abs/2601.08778)).
 
 ## Main findings
 
-| | GPT-4o | Claude Haiku 5.5 |
-|---|---|---|
-| Single-shot baseline, accuracy (random 200, corrected gold) | 71.0% | 77.5% |
-| Best pipeline vs. baseline (95% CI) | +1.0 [−1.5, +3.5] | — |
-| `decompose_verify` vs. baseline (95% CI) | −2.0 [−7.5, +3.5] | −1.5 [−6.5, +3.5] |
-| `decompose_verify` cost vs. baseline | 5.0× | 3.6× |
-| `decompose_verify` advantage lost under corrected labels (51 result-changing questions) | **+27.5 pts [5.9, 49.0]** | −5.9 [−23.5, +11.8] |
+`decompose_verify` vs. single-shot `baseline` (random 200 questions, corrected gold, 95% CIs):
 
-1. **No pipeline beats single-shot generation** on either backbone; execution-triggered repair almost
-   never fires because nearly all failures execute but return the wrong answer.
-2. **Label correction changes conclusions, backbone-dependently.** On GPT-4o, `decompose_verify`'s
-   apparent advantage on mislabeled questions comes largely from faithfully following evidence hints
-   that share the gold query's error; the effect does not appear on Haiku 5.5.
+| Backbone | Baseline acc. | Δ accuracy (strict) | Δ accuracy (format-tolerant) | Advantage lost under corrected labels (51 q) | Cost vs. baseline |
+|---|---|---|---|---|---|
+| GPT-4o | 71.0% | −2.0 [−7.5, +3.5] | −2.0 | **+27.5 [+5.9, +49.0]** | 5.0× |
+| GPT-6.2 Sol | 81.0% | +1.0 [−3.0, +5.0] | +1.0 | −3.9 [−15.7, +5.9] | 3.2× |
+| Claude Haiku 5.5 | 77.5% | −1.5 [−6.5, +3.5] | −1.5 | −5.9 [−23.5, +11.8] | 3.6× |
+| Claude Sonnet 5.5 | 81.0% | **+7.5 [+3.0, +12.0]** | +3.5 [−0.5, +7.5] | −5.9 [−25.5, +11.8] | 3.7× |
+
+Every significant effect is a measurement artifact rather than better reasoning:
+
+1. **Label noise.** On GPT-4o, `decompose_verify`'s apparent advantage on mislabeled questions comes
+   largely from faithfully following evidence hints that share the gold query's error. Absent on the
+   three current-generation backbones.
+2. **Output format.** The only significant accuracy gain (Sonnet 5.5) comes mostly from the baseline
+   occasionally writing prose before its SQL; format-tolerant extraction (`rescore_lenient.py`)
+   removes most of it.
+3. With both controlled, **no pipeline significantly beats single-shot generation on any backbone**,
+   at 3–5× the cost; execution-triggered repair almost never fires.
 
 ## Repository layout
 
@@ -37,11 +44,12 @@ agentic-text2sql-study/
   bird_sql_agent.py      CLI:   python bird_sql_agent.py --help
   bird_eval_report.py    report: accuracy + CIs, paired tests, original-vs-corrected gold
   paper_stats.py         RQ2 interaction, repair-stage statistics -> results/paper_stats*.json
-  make_fig_cost.py       Figure 1 (accuracy vs. cost)
+  rescore_lenient.py     format-tolerant re-scoring of failed predictions -> results/lenient_rescore.json
+  make_fig_cost.py       Figures 1-2 (accuracy vs. cost; per-backbone forest plot)
   make_question_set.py   builds the 248-question set (random 200 + all corrected)
   rq2_cases.py           dumps RQ2 cases for qualitative analysis
-  run_minidev_v1.ps1     exact commands for the GPT-4o experiments
-  run_minidev_haiku.ps1  exact commands for the Haiku 5.5 experiments
+  run_minidev_*.ps1      exact commands for each backbone's experiments
+                         (v1 = GPT-4o, haiku, sonnet, sol)
   tool_use_*.py          a second task (tool use) for the harness; not part of the paper
   results/               every run: <run_id>.jsonl (one record per question) + _meta.json
   paper/                 LaTeX source, bibliography, figure
@@ -84,17 +92,21 @@ python bird_eval_report.py --dataset bird_minidev --run_tag minidev_trial50,mini
     --questions_file results/question_set_minidev_v1.json --part random
 python bird_eval_report.py --dataset bird_minidev --run_tag haiku_v1 \
     --questions_file results/question_set_minidev_v1.json --part random
+#   (repeat with --run_tag sol_v1 / sonnet_v1 for the other backbones)
 # Table 2 (RQ2) and repair statistics
 python paper_stats.py
 python paper_stats.py anthropic:claude-haiku-5-5 haiku_v1 baseline,decompose_verify
-# Figure 1
+python paper_stats.py gpt-6.2-sol sol_v1 baseline,decompose_verify
+python paper_stats.py anthropic:claude-sonnet-5-5 sonnet_v1 baseline,decompose_verify
+# Format-tolerant sensitivity analysis, then Figures 1-2
+python rescore_lenient.py
 python make_fig_cost.py
 ```
 
 **Re-running the experiments (costs money).** The exact commands are in
-[`run_minidev_v1.ps1`](agentic-text2sql-study/run_minidev_v1.ps1) (GPT-4o, about $10 at list
-prices) and [`run_minidev_haiku.ps1`](agentic-text2sql-study/run_minidev_haiku.ps1) (Haiku 5.5,
-about $0.50). Every run takes a hard `--budget_usd` cap and stops cleanly when it is reached.
+`agentic-text2sql-study/run_minidev_*.ps1`: GPT-4o (`v1`, about $10 at list prices), GPT-6.2 Sol
+(`sol`, about $4.30), Claude Haiku 5.5 (`haiku`, about $0.50), Claude Sonnet 5.5 (`sonnet`, about
+$7.70). Every run takes a hard `--budget_usd` cap and stops cleanly when it is reached.
 Results will differ slightly from ours: API models are not fully deterministic.
 
 ## Licenses
@@ -108,7 +120,7 @@ Results will differ slightly from ours: API models are not fully deterministic.
 
 ```bibtex
 @misc{lohakare2027agentictext2sql,
-  title  = {Do Agentic Text-to-SQL Pipelines Help? A Controlled Two-Model Study on BIRD with Corrected Labels},
+  title  = {Do Agentic Text-to-SQL Pipelines Help? Label Noise and Output Format Explain the Gains: A Controlled Four-Model Study on BIRD},
   author = {Lohakare, Akshat},
   year   = {2027},
   note   = {Workshop submission; update when published}
