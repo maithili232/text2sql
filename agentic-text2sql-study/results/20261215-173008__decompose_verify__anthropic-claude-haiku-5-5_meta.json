@@ -1,0 +1,41 @@
+{
+  "run_id": "20261215-173008__decompose_verify__anthropic:claude-haiku-5-5",
+  "run_batch": "20261215-173008",
+  "run_tag": "haiku_smoke5",
+  "agent": "decompose_verify",
+  "model": "anthropic:claude-haiku-5-5",
+  "task": "text2sql",
+  "dataset": "bird_minidev",
+  "n": 5,
+  "seed": 42,
+  "stratified": false,
+  "db_id_filter": null,
+  "started_at": "2026-12-15T17:29:29",
+  "finished_at": "2026-12-15T17:30:08",
+  "accuracy_by_difficulty": {
+    "moderate": {
+      "correct": 2,
+      "total": 3
+    },
+    "challenging": {
+      "correct": 0,
+      "total": 2
+    }
+  },
+  "overall_accuracy": 0.4,
+  "overall_correct": 2,
+  "overall_total": 5,
+  "jsonl_file": "20261215-173008__decompose_verify__anthropic-claude-haiku-5-5.jsonl",
+  "question_set": "question_set_smoke5.json:all",
+  "input_tokens": 46468,
+  "output_tokens": 6170,
+  "est_cost_usd": 0.0077,
+  "price_per_mtok": [
+    0.1,
+    0.5
+  ],
+  "stopped_early": false,
+  "overall_accuracy_original_gold": 0.6,
+  "overall_correct_original_gold": 3,
+  "meta_file": "20261215-173008__decompose_verify__anthropic-claude-haiku-5-5_meta.json"
+}

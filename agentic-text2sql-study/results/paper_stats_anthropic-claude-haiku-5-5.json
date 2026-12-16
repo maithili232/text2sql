@@ -1,0 +1,76 @@
+{
+  "model": "anthropic:claude-haiku-5-5",
+  "rq2": {
+    "corrected_all": {
+      "n": 83,
+      "agents": {
+        "baseline": {
+          "acc_original": 0.5542168674698795,
+          "acc_corrected": 0.46987951807228917,
+          "right_only_under_original": 20,
+          "right_only_under_corrected": 13,
+          "mcnemar_p_orig_vs_corr": 0.296206368599087
+        },
+        "decompose_verify": {
+          "acc_original": 0.4819277108433735,
+          "acc_corrected": 0.43373493975903615,
+          "right_only_under_original": 19,
+          "right_only_under_corrected": 15,
+          "mcnemar_p_orig_vs_corr": 0.6075913612730801,
+          "interaction_vs_baseline": {
+            "estimate": -0.03614457831325301,
+            "ci95": [
+              -0.14457831325301204,
+              0.07228915662650602
+            ]
+          }
+        }
+      }
+    },
+    "corrected_result_changed": {
+      "n": 51,
+      "agents": {
+        "baseline": {
+          "acc_original": 0.39215686274509803,
+          "acc_corrected": 0.2549019607843137,
+          "right_only_under_original": 20,
+          "right_only_under_corrected": 13,
+          "mcnemar_p_orig_vs_corr": 0.296206368599087
+        },
+        "decompose_verify": {
+          "acc_original": 0.37254901960784315,
+          "acc_corrected": 0.29411764705882354,
+          "right_only_under_original": 19,
+          "right_only_under_corrected": 15,
+          "mcnemar_p_orig_vs_corr": 0.6075913612730801,
+          "interaction_vs_baseline": {
+            "estimate": -0.058823529411764705,
+            "ci95": [
+              -0.23529411764705882,
+              0.11764705882352941
+            ]
+          }
+        }
+      }
+    }
+  },
+  "rq3": null,
+  "repair": {
+    "baseline": {
+      "n": 200,
+      "extra_stage_fired": 0,
+      "acc_when_fired": null,
+      "baseline_acc_on_same_questions": null,
+      "mean_cost_usd": 0.00042479999999999997,
+      "mean_tokens": 2903.72
+    },
+    "decompose_verify": {
+      "n": 200,
+      "extra_stage_fired": 15,
+      "acc_when_fired": 0.4,
+      "baseline_acc_on_same_questions": 0.3333333333333333,
+      "mean_cost_usd": 0.00154778,
+      "mean_tokens": 11326.665
+    }
+  }
+}

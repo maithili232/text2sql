@@ -1,0 +1,38 @@
+# ---- secrets ---------------------------------------------------------------
+.env
+*.env
+.env.*
+
+# ---- BIRD benchmark data (download it yourself; see README) ----------------
+dev.zip
+dev/dev_20240627/
+__MACOSX/
+.DS_Store
+
+# ---- not part of this project ----------------------------------------------
+langgraph-exercises/
+agentic-text2sql-study/interview_diagrams/
+agentic-text2sql-study/interview_eval_log.txt
+
+# ---- old runs unrelated to the paper (Jul-Aug 2026 smoke tests / interview prep)
+agentic-text2sql-study/results/2026071*
+agentic-text2sql-study/results/2026072*
+# ...except Pilot 1 (paper appendix): 30 BIRD Dev questions, GPT-4o, all five agents
+!agentic-text2sql-study/results/20260714-203903__*
+!agentic-text2sql-study/results/20260714-204036__*
+!agentic-text2sql-study/results/20260714-204325__*
+!agentic-text2sql-study/results/20260714-205327__*
+!agentic-text2sql-study/results/20260714-210250__*
+
+# ---- generated / rebuildable -----------------------------------------------
+__pycache__/
+*.pyc
+agentic-text2sql-study/results/comparison_*.png
+agentic-text2sql-study/paper/paper_overleaf.zip
+agentic-text2sql-study/paper/*.png
+agentic-text2sql-study/paper/*.aux
+agentic-text2sql-study/paper/*.log
+agentic-text2sql-study/paper/*.bbl
+agentic-text2sql-study/paper/*.blg
+agentic-text2sql-study/paper/*.out
+agentic-text2sql-study/resources.md

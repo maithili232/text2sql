@@ -1,0 +1,603 @@
+% ============================================================================
+% DRAFT v2 — results filled from real runs (Dec 2026).
+% Plain `article` so it compiles anywhere (Overleaf, TeX Live, MiKTeX). When a venue is
+% chosen, move the body into its template; content is unchanged.
+%
+%   \todo{...}   — missing content. Never replace with an estimate.
+%   \verify{...} — a claim, label, or citation detail a human must check before submission.
+%
+% Every number below comes from:
+%   results/paper_stats.json                           (GPT-4o: RQ2 interaction, RQ3, repair stats)
+%   results/paper_stats_anthropic-claude-haiku-5-5.json (Haiku 5.5)
+%   python bird_eval_report.py ... (see run_minidev_v1.ps1 / run_minidev_haiku.ps1 headers)
+% ============================================================================
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\verify}[1]{\textcolor{orange}{[VERIFY: #1]}}
+\newcommand{\EX}{\textsc{EX}}
+\newcommand{\agent}[1]{\texttt{#1}}
+
+\lstset{basicstyle=\ttfamily\footnotesize, breaklines=true, frame=single, columns=fullflexible}
+
+\title{Do Agentic Text-to-SQL Pipelines Help?\\
+\large A Controlled Two-Model Study on BIRD with Corrected Labels}
+\author{Akshat Lohakare \verify{name, affiliation} \\ University of Southern California \\ \texttt{mlohakar@usc.edu}}
+\date{}
+
+\begin{document}
+\maketitle
+
+% ----------------------------------------------------------------------------
+\begin{abstract}
+LLM-based text-to-SQL systems increasingly wrap a base model in agentic
+pipelines---schema linking, execution-guided self-correction, and
+plan--verify--revise loops---and report gains on the BIRD benchmark. We run a
+controlled study in which pipelines share one backbone, one prompt family, and
+one evaluation harness, on two backbones (GPT-4o and Claude Haiku~5.5), and
+score every prediction against both the original and an expert-corrected gold
+annotation of BIRD Mini-Dev. With the backbone fixed, no pipeline improves on
+single-shot generation: on 200 stratified questions every difference lies within
+2 points of baseline, with 95\% confidence intervals inside $[-7.5, +5.0]$
+points, while the most elaborate pipeline costs 3.6--5$\times$ as much per
+question.
+Execution-triggered repair almost never fires (at most 5 of 200 questions),
+because nearly all failures execute but return the wrong answer. Label
+correction changes conclusions in a backbone-dependent way: on the 51 questions
+whose corrected gold changes the answer, a decompose--verify pipeline on GPT-4o
+scores 52.9\% against the original labels but 13.7\% against the corrected ones,
+and its advantage over baseline shrinks by 27.5 points (95\% CI 5.9--49.0); no
+such effect appears on Haiku~5.5. We release the harness, question sets, and
+all per-question outputs. \todo{repository URL}
+\end{abstract}
+
+% ----------------------------------------------------------------------------
+\section{Introduction}
+\label{sec:intro}
+
+Text-to-SQL---translating a natural-language question over a relational
+database into an executable query---has become a flagship application of large
+language models (LLMs). On BIRD~\citep{li2023bird}, the most widely used
+realistic benchmark, the leaderboard is dominated by \emph{agentic} systems that
+surround a base model with additional stages: selecting relevant schema
+elements~\citep{li2023resdsql,pourreza2023dinsql}, repairing queries from
+execution feedback~\citep{pourreza2023dinsql,chen2024selfdebug}, sampling and
+voting over candidates~\citep{wang2023selfconsistency,gao2024dailsql}, or
+decomposing, verifying and revising~\citep{wang2025macsql,talaei2024chess}.
+
+Whether these stages are worth their cost is hard to establish from the
+literature, for two reasons.
+
+\paragraph{The backbone moves with the architecture.} Published systems differ
+simultaneously in model, prompts, retrieval, and pipeline structure, so
+leaderboard deltas cannot be attributed to the pipeline. Recent controlled
+studies suggest much of the apparent benefit is
+backbone-dependent~\citep{bosch2025rethinking,costmodules2026} and that a simple
+iterative loop can match elaborate pipelines~\citep{lu2026iteration}.
+
+\paragraph{The gold labels are noisy.} Independent audits report that a large
+share of BIRD's gold SQL is incorrect~\citep{wretblad2024noise}; the most recent
+audit finds annotation errors in 52.8\% of BIRD Mini-Dev and shows that
+correcting them reorders system rankings~\citep{jin2026pervasive}. A pipeline's
+gains may partly be gains at reproducing annotation errors.
+
+\paragraph{This work.} We hold the backbone fixed and vary only the pipeline,
+on two backbones, and score every prediction against original and corrected
+labels. We ask:
+
+\begin{description}
+  \item[RQ1] With the backbone, prompts, and schema representation fixed, do
+    agentic pipelines improve execution accuracy over single-shot generation,
+    and at what cost?
+  \item[RQ2] Does correcting the gold annotations change the size, sign, or
+    ranking of pipeline differences?
+\end{description}
+
+\paragraph{Contributions.}
+\begin{enumerate}
+  \item A controlled, cost-annotated comparison of pipeline architectures on two
+    backbones with paired statistics. No pipeline beats single-shot generation
+    on either backbone; execution-triggered repair is nearly inert because
+    failures are almost all semantic (\S\ref{sec:rq1}).
+  \item A dual-gold evaluation in which identical predictions are scored
+    against original and corrected labels. On GPT-4o, a decompose--verify
+    pipeline's advantage on mislabeled questions is largely an artifact of the
+    labels, concentrated in questions whose evidence hint shares the gold's
+    error; the effect does not transfer to Haiku~5.5 (\S\ref{sec:rq2}).
+  \item An open harness with budget-capped, per-question cost accounting, and
+    all outputs. \todo{repository URL}
+\end{enumerate}
+
+% ----------------------------------------------------------------------------
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{LLM text-to-SQL pipelines.} Early LLM evaluations established
+zero-shot prompting with the schema in context as a strong
+baseline~\citep{rajkumar2022evaluating}. Subsequent work added modules for
+specific failure modes: schema linking~\citep{li2023resdsql,pourreza2023dinsql,talaei2024chess};
+self-correction from execution errors~\citep{pourreza2023dinsql,chen2024selfdebug};
+sampling with execution-based voting~\citep{wang2023selfconsistency,gao2024dailsql};
+and multi-role decompose/verify/refine designs~\citep{wang2025macsql}. Our
+agents are deliberately minimal instantiations of these families
+(\S\ref{sec:agents}), not reimplementations of specific systems.
+
+\paragraph{Controlled and cost-aware comparisons.} \citet{bosch2025rethinking}
+compare lightweight test-time scaling workflows on BIRD Mini-Dev across four
+models and find the backbone matters more than workflow complexity.
+\citet{costmodules2026} measure the marginal accuracy and cost of 17 pipeline
+configurations and find execution-feedback refinement the only consistently
+cost-effective module. \citet{lu2026iteration} report that a simple ReAct-style
+agent~\citep{yao2023react} matches elaborate pipelines on corrected BIRD
+Mini-Dev. We differ by scoring every configuration against original \emph{and}
+corrected labels with paired tests, which exposes how label noise interacts with
+pipeline design.
+\verify{read all three papers in full; sharpen the delta}
+
+\paragraph{Benchmark quality.} \citet{wretblad2024noise} audit BIRD and find
+noise in questions and gold SQL, with zero-shot baselines overtaking advanced
+methods on corrected data. \citet{jin2026pervasive} report annotation error
+rates of 52.8\% (BIRD Mini-Dev) and 62.8\% (Spider~2.0-Snow) and release the
+corrected data we use. Execution accuracy itself admits false positives from
+coincidentally matching results~\citep{zhong2020semantic}. Harder successors
+such as Spider~2.0~\citep{lei2025spider2} and BIRD-Interact~\citep{birdinteract2026}
+move toward enterprise and interactive settings.
+
+% ----------------------------------------------------------------------------
+\section{Method}
+\label{sec:method}
+
+\subsection{Shared components}
+\label{sec:shared}
+
+All agents are LangGraph~\citep{langgraph} state machines over a common state and
+differ only in graph topology. They share:
+\begin{itemize}
+  \item \textbf{Schema representation.} For every table: column names and
+    declared types, plus three sample rows. Key constraints are not included.
+    All tables are shown unless a schema-linking stage prunes them.
+  \item \textbf{Evidence.} BIRD's per-question external-knowledge hint is
+    included in every prompt.
+  \item \textbf{Generator prompt.} One system prompt
+    (Appendix~\ref{app:prompts}) asks for a single SQLite query with no
+    explanation.
+\end{itemize}
+
+\subsection{Agents}
+\label{sec:agents}
+
+\begin{description}
+  \item[\agent{baseline}] Single-shot generation and execution; no
+    repair~\citep{rajkumar2022evaluating}.
+  \item[\agent{self\_correction}] As \agent{baseline}, but on an execution
+    \emph{error} a fixer prompt receives the failed query and error message and
+    rewrites the query; at most three executions. Queries that execute but
+    return wrong results are never repaired.
+  \item[\agent{schema\_linking}] A structured-output call first selects the
+    tables needed; generation sees only those (falling back to the full schema
+    if selection fails). It keeps \agent{self\_correction}'s repair loop, so the
+    two differ only in table pruning.
+  \item[\agent{decompose\_verify}] A planner writes a 3--6 step plan (no SQL) that
+    must account for ``anything mentioned in the evidence''; the generator
+    conditions on it; execution errors go to the fixer. Once a query executes, a
+    structured-output verifier inspects question, evidence, plan, SQL, and up to
+    five result rows, and either passes it or returns feedback to a reviser.
+    Fixer and reviser share a budget of three executions.
+  \item[\agent{self\_consistency}] (Pilot only; Appendix~\ref{app:pilot}.)
+    Samples five candidates at temperature 0.7 and returns a member of the
+    largest group of identical result sets.
+\end{description}
+
+\subsection{Metric}
+\label{sec:metric}
+
+Execution accuracy (\EX) as in the official BIRD evaluator: a prediction is
+correct iff the \emph{set} of rows it returns equals the set returned by the gold
+query. Queries run read-only with a 30\,s timeout; a failing or timed-out
+prediction is incorrect. Questions whose \emph{gold} query fails are excluded.
+
+\subsection{Statistical analysis}
+\label{sec:stats}
+
+All agents answer the same question set, so outcomes are paired by
+question~\citep{dror2018hitchhiker}. We report 95\% Wilson
+intervals~\citep{wilson1927probable} for accuracies; for each agent versus
+\agent{baseline}, the accuracy difference with a 95\% paired percentile
+bootstrap interval (10{,}000 resamples)~\citep{efron1993bootstrap}, discordant
+counts, and an exact McNemar test~\citep{mcnemar1947note} with Holm
+correction~\citep{holm1979simple}. For RQ2 we bootstrap the per-question
+interaction $[A_{\text{orig}}-B_{\text{orig}}]-[A_{\text{corr}}-B_{\text{corr}}]$
+(agent $A$, baseline $B$). RQ2 intervals are not corrected for multiplicity.
+
+% ----------------------------------------------------------------------------
+\section{Experimental Setup}
+\label{sec:setup}
+
+\subsection{Data}
+\label{sec:data}
+
+\paragraph{BIRD Mini-Dev with dual gold.} BIRD Mini-Dev~\citep{birdminidev} is a
+498-question subset of BIRD Dev over 11 SQLite databases. We use the
+\emph{SQL-only} corrected version of \citet{jin2026pervasive}, which corrects
+gold SQL but leaves questions and evidence untouched, so the model's input is
+identical under both gold sets. Of 498 questions, 83 (16.7\%) have a corrected
+gold query, but only 51 corrections (10.2\%) change the gold \emph{result};
+the other 32 are rewrites with an unchanged result set. Two uncorrected gold
+queries (questions 518, 701) exceed the timeout and are excluded, leaving 496.
+
+\paragraph{Question set.} To fit a fixed budget we evaluate 248 questions: a
+random 200, stratified to Mini-Dev's difficulty mix (59 simple, 100 moderate,
+41 challenging), plus all 83 corrected questions (35 overlap). RQ1 is evaluated
+on the random 200 only; RQ2 on the 83 corrected questions and on the 51 whose
+result changes. Only corrected questions can score differently under the two
+gold sets, so restricting RQ2 to them loses nothing.
+
+\subsection{Backbones and protocol}
+
+\textbf{GPT-4o} (OpenAI API, model alias \texttt{gpt-4o} as served in December
+2026 \verify{snapshot}) at temperature 0 runs all four agents. \textbf{Claude Haiku 5.5} (Anthropic API,
+\texttt{claude-haiku-5-5}) runs \agent{baseline} and \agent{decompose\_verify}.
+Haiku~5.5 reasons before answering and does not accept a temperature setting,
+so it runs at its default sampling and reasoning effort, with a 16k-token
+output limit. Each configuration runs once. Results for 50 of the random 200
+questions come from a pilot run with identical code (Appendix~\ref{app:pilot})
+and are merged by question ID. Estimated API spend at list prices was about
+\$10 for the main GPT-4o runs (plus the pilots) and \$0.50 for Haiku~5.5.
+\verify{reconcile with the OpenAI billing page}
+
+% ----------------------------------------------------------------------------
+\section{Results}
+\label{sec:results}
+
+\subsection{RQ1: Pipelines do not help when the backbone is fixed}
+\label{sec:rq1}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Execution accuracy on the random 200 Mini-Dev questions (corrected
+gold). $\Delta$: difference from \agent{baseline} with paired bootstrap 95\% CI;
+W/L: questions only the agent / only baseline answered correctly; all
+Holm-corrected McNemar $p \geq 0.69$. Cost per question at list prices; for
+GPT-4o it is averaged over the 150 questions run after cost logging was added
+(the 50 pilot questions have no cost record).}
+\label{tab:rq1}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llccccrcr}
+\toprule
+Backbone & Agent & Simple & Mod. & Chall. & Overall [95\% CI] & $\Delta$ [95\% CI] & W/L & \$/q \\
+\midrule
+\multirow{4}{*}{GPT-4o}
+ & \agent{baseline}          & 79.7 & 73.0 & 53.7 & 71.0 [64.4, 76.8] & ---                 & ---   & .0050 \\
+ & \agent{self\_correction}  & 79.7 & 73.0 & 58.5 & 72.0 [65.4, 77.8] & $+1.0$ [$-1.5$, $+3.5$] & 4/2   & .0052 \\
+ & \agent{schema\_linking}   & 76.3 & 73.0 & 61.0 & 71.5 [64.9, 77.3] & $+0.5$ [$-4.0$, $+5.0$] & 11/10 & .0072 \\
+ & \agent{decompose\_verify} & 78.0 & 70.0 & 53.7 & 69.0 [62.3, 75.0] & $-2.0$ [$-7.5$, $+3.5$] & 13/17 & .0248 \\
+\midrule
+\multirow{2}{*}{Haiku 5.5}
+ & \agent{baseline}          & 84.7 & 77.0 & 68.3 & 77.5 [71.2, 82.7] & ---                 & ---   & .0004 \\
+ & \agent{decompose\_verify} & 84.7 & 75.0 & 65.9 & 76.0 [69.6, 81.4] & $-1.5$ [$-6.5$, $+3.5$] & 11/14 & .0015 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:rq1} shows no pipeline improving on single-shot generation on
+either backbone. Every difference is within 2 points, and the intervals bound
+any true improvement at about 5 points. Because the intervals are narrow, this
+is evidence of \emph{no meaningful effect} rather than an underpowered null.
+\agent{decompose\_verify} costs 5.0$\times$ (GPT-4o) and 3.6$\times$ (Haiku)
+the baseline per question and is nominally the worst agent on both
+(Figure~\ref{fig:cost}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\linewidth]{fig_cost_accuracy.pdf}
+\caption{Accuracy vs.\ estimated cost per question on the random 200 (corrected
+gold). Vertical bars: 95\% Wilson intervals. Within each backbone, spending more
+on the pipeline does not buy accuracy; changing the backbone moves accuracy more
+than any pipeline, at about one twelfth of the per-question cost.}
+\label{fig:cost}
+\end{figure}
+
+\paragraph{Why repair does not help.} Execution-triggered repair rarely has
+anything to repair: \agent{self\_correction}'s fixer fired on 5 of 200
+questions and \agent{schema\_linking}'s on 1. Almost every failure executes but
+returns the wrong result (54 of 58 baseline failures on GPT-4o; 44 of 45 on
+Haiku). \agent{decompose\_verify}'s extra stages do fire---the query was
+revised (or, rarely, repaired) on 67 of 200 questions with GPT-4o and 15 with
+Haiku---but on those questions it is no more accurate than baseline (GPT-4o:
+52\% vs.\ 57\%; Haiku: 40\% vs.\ 33\%).
+
+\paragraph{Small samples mislead.} In the 50-question pilot,
+\agent{decompose\_verify} led baseline by 8 points (5 wins, 1 loss;
+Appendix~\ref{app:pilot}); on the 200-question set containing those 50 it
+trails by 2.
+
+\subsection{RQ2: Label correction changes conclusions, depending on the backbone}
+\label{sec:rq2}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Identical predictions scored against original and corrected gold on the
+83 corrected questions (left) and the 51 whose gold result changes (right).
+``Lost'': how much of the agent's advantage over baseline disappears under
+correction (positive = the agent's original-gold advantage was label-driven),
+paired bootstrap 95\% CI.}
+\label{tab:rq2}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccccc}
+\toprule
+ & & \multicolumn{3}{c}{83 corrected} & \multicolumn{3}{c}{51 result-changing} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Backbone & Agent & Orig. & Corr. & Lost [95\% CI] & Orig. & Corr. & Lost [95\% CI] \\
+\midrule
+\multirow{4}{*}{GPT-4o}
+ & \agent{baseline}          & 47.0 & 39.8 & ---                      & 31.4 & 19.6 & --- \\
+ & \agent{self\_correction}  & 47.0 & 41.0 & $-1.2$ [$-6.0$, $+2.4$]  & 33.3 & 23.5 & $-2.0$ [$-7.8$, $+3.9$] \\
+ & \agent{schema\_linking}   & 50.6 & 39.8 & $+3.6$ [$-6.0$, $+13.3$] & 37.3 & 19.6 & $+5.9$ [$-7.8$, $+21.6$] \\
+ & \agent{decompose\_verify} & \textbf{59.0} & 34.9 & $\mathbf{+16.9}$ [$+3.6$, $+31.3$] & \textbf{52.9} & 13.7 & $\mathbf{+27.5}$ [$+5.9$, $+49.0$] \\
+\midrule
+\multirow{2}{*}{Haiku 5.5}
+ & \agent{baseline}          & 55.4 & 47.0 & ---                      & 39.2 & 25.5 & --- \\
+ & \agent{decompose\_verify} & 48.2 & 43.4 & $-3.6$ [$-14.5$, $+7.2$] & 37.3 & 29.4 & $-5.9$ [$-23.5$, $+11.8$] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every agent loses accuracy when the labels are corrected (Table~\ref{tab:rq2}),
+but not equally. On GPT-4o, \agent{decompose\_verify} is the best agent on the
+corrected questions under the original labels (59.0\%) and the worst under the
+corrected ones (34.9\%). On the 51 result-changing questions it is right under
+the original gold but wrong under the corrected gold on 27, and the reverse on
+only 7 (exact McNemar $p = 0.001$). On the random 200 the same pattern moves it
+from tied first (71.5\%) under original labels to last (69.0\%) under corrected
+ones. Had we evaluated against the original labels only, we would have reported
+\agent{decompose\_verify} as the strongest pipeline on exactly the mislabeled
+questions. On Haiku~5.5 there is no such effect: its advantage moves in the
+opposite direction, with an interval spanning zero.
+
+\paragraph{Where the GPT-4o effect comes from.} Of the 27 questions where
+\agent{decompose\_verify} matches only the original gold, baseline also matches
+it on 15; the remaining 12 make up the agent's apparent advantage. In 6 of these
+12, BIRD's evidence hint contains the same error as the original gold query
+(e.g.\ the hint's percentage formula divides by the wrong race; the hint adds a
+filter the question never mentions), and \agent{decompose\_verify} follows the
+hint literally---in one case its reviser changed a query \emph{toward} the
+faulty hint. Baseline sees the same hints but departs from them more often. The
+remaining corrections mostly change conventions that affect both agents alike:
+returning all tied rows instead of one (7), \texttt{LEFT} instead of
+\texttt{INNER} joins (3), implicit data-cleaning filters (4), and output columns
+(3). Labels were drafted with an AI assistant and checked by the author
+(released with our outputs).
+
+This is consistent with the pipeline's design: its planner is instructed to
+account for everything in the evidence, and its verifier checks the SQL against
+that plan, so faithfulness to a wrong hint is enforced rather than corrected.
+Whether this happens appears to depend on the backbone: Haiku's pipeline
+revised its query on 8\% of questions versus 34\% for GPT-4o. With two backbones we
+cannot say which property of the model drives the difference.
+
+\subsection{Error analysis}
+\todo{Manually label 30--50 wrong-result failures with the E1--E4 taxonomy of
+\citet{jin2026pervasive}; quantify floating-point mismatches (mathematically
+equivalent queries failing exact comparison).}
+
+% ----------------------------------------------------------------------------
+\section{Discussion}
+
+Three practical lessons follow. First, on BIRD-style questions the backbone,
+not the pipeline, sets accuracy: swapping GPT-4o for Haiku~5.5 changed baseline
+accuracy by 6.5 points, more than any pipeline did on either backbone, at
+about a twelfth of the cost per question. Second, execution-triggered repair targets a
+failure mode that modern models rarely exhibit; the failures that remain are
+semantic. Third, pipeline comparisons on noisy benchmarks can be confounded with
+the noise itself, in a backbone-specific way: a pipeline that enforces
+faithfulness to provided hints is rewarded exactly where the hints and the gold
+share an error. Evaluations of such pipelines should report corrected-label
+results, or at least results on questions whose labels have been audited.
+
+% ----------------------------------------------------------------------------
+\section{Threats to Validity}
+\label{sec:threats}
+
+\begin{itemize}
+  \item \textbf{Minimal agents.} Our agents are lightweight instantiations of
+    each family, not tuned reproductions of published systems; conclusions
+    concern mechanisms, not specific systems.
+  \item \textbf{Two backbones, one run each.} The RQ2 effect appears on one of
+    two backbones; API models are not fully deterministic even at temperature 0
+    (Appendix~\ref{app:pilot}), and we did not repeat runs.
+  \item \textbf{Subset evaluation.} RQ1 uses 200 of 496 questions; RQ2 uses all
+    corrected questions. Intervals reflect this.
+  \item \textbf{Qualitative labels.} The RQ2 case categories were drafted with
+    an AI assistant and checked by one human annotator (the author); there is no
+    inter-annotator agreement measure, and categories can overlap.
+  \item \textbf{Residual label noise.} Corrected labels come from one audit; some
+    corrections (e.g.\ returning all tied rows) reflect a stricter convention
+    rather than an error, and a few are debatable.
+  \item \textbf{Strict execution accuracy} penalizes floating-point
+    differences and accepts coincidental matches~\citep{zhong2020semantic}.
+  \item \textbf{Schema representation.} No key constraints are shown; adding
+    them could change the value of schema linking.
+\end{itemize}
+
+% ----------------------------------------------------------------------------
+\section{Future Work}
+
+\paragraph{Memorization.} BIRD's databases, questions, and gold SQL are public,
+so part of a model's accuracy may come from recognizing them rather than
+reasoning~\citep{ranaldi2024contamination,spence2026}. We have built a probe
+that replaces every schema identifier, including those in the evidence hints,
+with an opaque token and translates the generated SQL back before execution;
+round-trip translation of all gold queries reproduces every gold result. A
+preliminary run found that anonymization lowers GPT-4o accuracy more on BIRD than
+on a small synthetic set, but that set is much easier than BIRD, so the
+comparison cannot separate memorization from schema difficulty. We are building
+a difficulty-matched control---two unseen, BIRD-like databases with 120 reviewed
+questions---and will report the comparison with an analysis plan fixed in
+advance. Unlike synonym-based robustness tests~\citep{chang2023drspider}, this
+isolates memorized names rather than lexical variation.
+
+\paragraph{Broader coverage.} Extending the controlled comparison to more
+backbones (including frontier reasoning models), repeated runs to quantify
+run-to-run variance, and harder benchmarks such as Spider~2.0~\citep{lei2025spider2}.
+
+% ----------------------------------------------------------------------------
+\section{Conclusion}
+
+With the backbone held fixed, none of the agentic pipelines we tested improved
+execution accuracy over single-shot generation on BIRD Mini-Dev, on either of
+two backbones, while costing up to five times more. Correcting the benchmark's
+labels changed which pipeline looked best on GPT-4o---because one pipeline
+faithfully reproduced errors shared by the evidence hints and the gold
+queries---but not on Haiku~5.5. Pipeline gains reported against uncorrected
+labels, or on a single backbone, should be interpreted with corresponding care.
+
+\section*{Limitations}
+One benchmark family (BIRD), English only, SQLite only; two backbones, one run
+each; minimal pipelines; costs at list prices at one point in time; no
+control for possible memorization of BIRD (see Future Work).
+
+\section*{Use of AI Assistants}
+\todo{Disclose per the venue's policy how AI assistants were used (code, analysis,
+drafting, the draft RQ2 labels), and confirm all claims were checked by the
+authors. Check the venue's rules before submission.}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+% ----------------------------------------------------------------------------
+\appendix
+
+\section{Prompts}
+\label{app:prompts}
+
+All prompts are system messages; the user message contains the schema, the
+evidence (or ``None''), the question, and stage-specific fields (failed SQL and
+error; plan; reviewer feedback).
+
+\paragraph{Generator.}
+\begin{lstlisting}
+You are an expert SQLite SQL writer.
+Given a database schema, an optional evidence hint, and a natural language question,
+write a single valid SQLite SQL query that correctly answers the question.
+
+Rules:
+- Output ONLY the raw SQL query - no explanation, no markdown fences.
+- Backtick-quote any table or column names that contain spaces or special characters.
+- Prefer explicit JOINs over implicit comma joins.
+- Use LIMIT only when the question implies a count or "top N".
+\end{lstlisting}
+
+\paragraph{Fixer} (\agent{self\_correction}, \agent{schema\_linking}, \agent{decompose\_verify}).
+\begin{lstlisting}
+You are an expert SQLite SQL debugger.
+A SQL query failed with an error. Produce a corrected version that fixes the error
+and still answers the original question.
+
+Rules:
+- Output ONLY the corrected SQL - no explanation, no markdown fences.
+\end{lstlisting}
+
+\paragraph{Schema linker} (structured output: \texttt{relevant\_tables: list[str]}).
+\begin{lstlisting}
+You are a database schema analyst. Given a full schema and a question, list only the
+table names needed to answer it. Always include any table required for a necessary
+join, even if it isn't directly mentioned.
+\end{lstlisting}
+
+\paragraph{Planner} (\agent{decompose\_verify}).
+\begin{lstlisting}
+You are a database query planning assistant. Given a schema, an optional evidence
+hint, and a natural language question, write a short step-by-step plan for the SQL
+query needed to answer it. Do NOT write SQL.
+
+Your plan should note:
+- which table(s) are needed and how they join
+- which filters/conditions apply, including anything mentioned in the evidence
+- whether an aggregation or GROUP BY is needed, and at what grain
+- what the final selected column(s) should be
+
+Keep it to 3-6 short bullet points.
+\end{lstlisting}
+
+\paragraph{Verifier} (structured output: \texttt{passes: bool}, \texttt{feedback: str}).
+\begin{lstlisting}
+You are a meticulous SQL reviewer for a text-to-SQL system. Given a question, an
+optional evidence hint, a schema, the plan the query was supposed to follow, the SQL
+query itself, and a sample of the rows it returned, judge whether the query genuinely
+answers the question as intended - not just whether it ran without error.
+
+Check for:
+- wrong aggregation level or a missing/incorrect GROUP BY
+- filters or conditions from the question or evidence that got dropped
+- wrong join cardinality (duplicated or missing rows)
+- selecting the wrong or extra columns
+- a suspiciously empty result when the question implies data should exist
+
+Only pass a query that clearly implements the question's intent.
+\end{lstlisting}
+
+\paragraph{Reviser.}
+\begin{lstlisting}
+You are an expert SQLite SQL writer performing a revision. A reviewer inspected your
+SQL query against the original question and flagged an issue. Rewrite the query to
+fix it while still answering the original question.
+
+Rules:
+- Output ONLY the corrected SQL - no explanation, no markdown fences.
+\end{lstlisting}
+
+\section{Pilot studies}
+\label{app:pilot}
+
+\paragraph{Pilot 1: 30 BIRD Dev questions, GPT-4o.} A difficulty-stratified
+sample (seed 42), original gold, and an earlier scoring function that compared
+sorted row lists rather than sets.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Pilot 1. Paired comparison vs.\ \agent{baseline}.}
+\begin{tabular}{lcccc}
+\toprule
+Agent & \EX{} [95\% CI] & W/L & McNemar $p$ & $p_\text{Holm}$ \\
+\midrule
+\agent{baseline}          & 40.0 [24.6, 57.7] & --- & --- & --- \\
+\agent{self\_consistency} & 40.0 [24.6, 57.7] & 0/0 & 1.000 & 1.000 \\
+\agent{decompose\_verify} & 40.0 [24.6, 57.7] & 3/3 & 1.000 & 1.000 \\
+\agent{self\_correction}  & 33.3 [19.2, 51.2] & 0/2 & 0.500 & 1.000 \\
+\agent{schema\_linking}   & 33.3 [19.2, 51.2] & 0/2 & 0.500 & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+No query by any agent raised an execution error, so the repair loops of
+\agent{self\_correction} and \agent{schema\_linking} never ran; both were
+functionally identical to \agent{baseline} yet lost two questions to it,
+evidence of run-to-run non-determinism at temperature~0.
+
+\paragraph{Pilot 2: 50 Mini-Dev questions, GPT-4o.} A difficulty-stratified
+50-question sample (seed 42) that the random 200 was later built to contain
+(corrected gold), all five pipelines. \agent{decompose\_verify} led baseline
+by 8.0 points (95\% CI $[0.0, +18.0]$; 5 wins, 1 loss; Holm $p = 0.875$), an
+advantage that disappeared on the full 200 (\S\ref{sec:rq1}).
+\agent{self\_consistency} matched baseline exactly (70.0\%) at about five times
+the tokens per question (8{,}505 vs.\ 1{,}700) and was dropped from the main
+study. The results of the four retained agents on these 50 questions are part
+of the main analysis.
+
+\end{document}

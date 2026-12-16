@@ -1,0 +1,43 @@
+{
+  "run_id": "20261215-193811__baseline__gpt-4o",
+  "run_batch": "20261215-193811",
+  "run_tag": "synth_hard_v1",
+  "agent": "baseline",
+  "model": "gpt-4o",
+  "task": "text2sql",
+  "dataset": "synthetic_hard",
+  "n": 120,
+  "seed": 42,
+  "stratified": false,
+  "db_id_filter": null,
+  "started_at": "2026-12-15T19:34:22",
+  "finished_at": "2026-12-15T19:38:11",
+  "accuracy_by_difficulty": {
+    "simple": {
+      "correct": 34,
+      "total": 34
+    },
+    "moderate": {
+      "correct": 26,
+      "total": 30
+    },
+    "challenging": {
+      "correct": 9,
+      "total": 12
+    }
+  },
+  "overall_accuracy": 0.9078947368421053,
+  "overall_correct": 69,
+  "overall_total": 76,
+  "jsonl_file": "20261215-193811__baseline__gpt-4o.jsonl",
+  "question_set": null,
+  "input_tokens": 81757,
+  "output_tokens": 4583,
+  "est_cost_usd": 0.2502,
+  "price_per_mtok": [
+    2.5,
+    10.0
+  ],
+  "stopped_early": true,
+  "meta_file": "20261215-193811__baseline__gpt-4o_meta.json"
+}

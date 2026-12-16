@@ -1,0 +1,45 @@
+{
+  "run_id": "20261215-171005__decompose_verify__gpt-4o",
+  "run_batch": "20261215-171005",
+  "run_tag": "minidev_v1",
+  "agent": "decompose_verify",
+  "model": "gpt-4o",
+  "task": "text2sql",
+  "dataset": "bird_minidev",
+  "n": 9,
+  "seed": 42,
+  "stratified": false,
+  "db_id_filter": null,
+  "started_at": "2026-12-15T17:08:59",
+  "finished_at": "2026-12-15T17:10:05",
+  "accuracy_by_difficulty": {
+    "simple": {
+      "correct": 0,
+      "total": 1
+    },
+    "moderate": {
+      "correct": 2,
+      "total": 5
+    },
+    "challenging": {
+      "correct": 1,
+      "total": 3
+    }
+  },
+  "overall_accuracy": 0.3333333333333333,
+  "overall_correct": 3,
+  "overall_total": 9,
+  "jsonl_file": "20261215-171005__decompose_verify__gpt-4o.jsonl",
+  "question_set": "question_set_topup_decompose_verify.json:all",
+  "input_tokens": 48260,
+  "output_tokens": 3376,
+  "est_cost_usd": 0.1544,
+  "price_per_mtok": [
+    2.5,
+    10.0
+  ],
+  "stopped_early": false,
+  "overall_accuracy_original_gold": 0.4444444444444444,
+  "overall_correct_original_gold": 4,
+  "meta_file": "20261215-171005__decompose_verify__gpt-4o_meta.json"
+}

@@ -1,0 +1,45 @@
+{
+  "run_id": "20261215-155038__baseline__gpt-4o",
+  "run_batch": "20261215-155038",
+  "run_tag": "calib10",
+  "agent": "baseline",
+  "model": "gpt-4o",
+  "task": "text2sql",
+  "dataset": "bird_minidev",
+  "n": 10,
+  "seed": 42,
+  "stratified": false,
+  "db_id_filter": null,
+  "started_at": "2026-12-15T15:50:00",
+  "finished_at": "2026-12-15T15:50:38",
+  "accuracy_by_difficulty": {
+    "simple": {
+      "correct": 4,
+      "total": 5
+    },
+    "moderate": {
+      "correct": 1,
+      "total": 4
+    },
+    "challenging": {
+      "correct": 1,
+      "total": 1
+    }
+  },
+  "overall_accuracy": 0.6,
+  "overall_correct": 6,
+  "overall_total": 10,
+  "jsonl_file": "20261215-155038__baseline__gpt-4o.jsonl",
+  "question_set": "question_set_calib10.json:all",
+  "input_tokens": 7342,
+  "output_tokens": 1077,
+  "est_cost_usd": 0.0291,
+  "price_per_mtok": [
+    2.5,
+    10.0
+  ],
+  "stopped_early": false,
+  "overall_accuracy_original_gold": 0.7,
+  "overall_correct_original_gold": 7,
+  "meta_file": "20261215-155038__baseline__gpt-4o_meta.json"
+}
