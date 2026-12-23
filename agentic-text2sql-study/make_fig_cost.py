@@ -43,8 +43,8 @@ RANDOM = [str(q) for q in QSET["random"]]
 BACKBONES = [  # (model spec, run tags, display name) — display order = row order in Figure 2
     ("gpt-4o", {"minidev_trial50", "minidev_v1"}, "GPT-4o"),
     ("gpt-6.2-sol", {"sol_v1"}, "GPT-6.2 Sol"),
-    ("anthropic:claude-haiku-5-5", {"haiku_v1"}, "Claude Haiku 5.5"),
-    ("anthropic:claude-sonnet-5-5", {"sonnet_v1"}, "Claude Sonnet 5.5"),
+    ("anthropic:claude-haiku-5-5", {"haiku_v1", "haiku_rest_v1"}, "Claude Haiku 5.5"),
+    ("anthropic:claude-sonnet-5-5", {"sonnet_v1", "sonnet_rest_v1"}, "Claude Sonnet 5.5"),
 ]
 AGENT_STYLE = {"baseline": ("baseline", "#2a78d6"), "decompose_verify": ("decompose-verify", "#eb6834")}
 INK, INK2, GRID, AXIS = "#0b0b0b", "#52514e", "#e1e0d9", "#c3c2b7"

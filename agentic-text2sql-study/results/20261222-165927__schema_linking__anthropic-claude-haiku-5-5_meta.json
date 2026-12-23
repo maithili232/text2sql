@@ -1,0 +1,46 @@
+{
+  "run_id": "20261222-165927__schema_linking__anthropic:claude-haiku-5-5",
+  "run_batch": "20261222-165927",
+  "run_tag": "haiku_ext_v1",
+  "agent": "schema_linking",
+  "model": "anthropic:claude-haiku-5-5",
+  "task": "text2sql",
+  "dataset": "bird_minidev",
+  "n": 248,
+  "seed": 42,
+  "stratified": false,
+  "db_id_filter": null,
+  "started_at": "2026-12-22T16:39:38",
+  "finished_at": "2026-12-22T16:59:27",
+  "accuracy_by_difficulty": {
+    "simple": {
+      "correct": 53,
+      "total": 67
+    },
+    "moderate": {
+      "correct": 92,
+      "total": 128
+    },
+    "challenging": {
+      "correct": 28,
+      "total": 53
+    }
+  },
+  "overall_accuracy": 0.6975806451612904,
+  "overall_correct": 173,
+  "overall_total": 248,
+  "jsonl_file": "20261222-165927__schema_linking__anthropic-claude-haiku-5-5.jsonl",
+  "question_set": "question_set_minidev_v1.json:all",
+  "input_tokens": 980438,
+  "output_tokens": 98660,
+  "est_cost_usd": 0.1474,
+  "price_per_mtok": [
+    0.1,
+    0.5
+  ],
+  "stopped_early": false,
+  "refusals": 0,
+  "overall_accuracy_original_gold": 0.7419354838709677,
+  "overall_correct_original_gold": 184,
+  "meta_file": "20261222-165927__schema_linking__anthropic-claude-haiku-5-5_meta.json"
+}

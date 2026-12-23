@@ -1,0 +1,104 @@
+{
+ "taxonomy": {
+  "gpt-4o|baseline": {
+   "float_tolerance": 3,
+   "wrong_values": 34,
+   "exec_failure": 3,
+   "column_projection": 8,
+   "row_subset": 5,
+   "empty": 4,
+   "row_superset": 1
+  },
+  "gpt-4o|self_correction": {
+   "float_tolerance": 2,
+   "wrong_values": 32,
+   "row_subset": 6,
+   "column_projection": 8,
+   "empty": 7,
+   "row_superset": 1
+  },
+  "gpt-4o|schema_linking": {
+   "wrong_values": 31,
+   "empty": 8,
+   "column_projection": 10,
+   "row_subset": 5,
+   "float_tolerance": 1,
+   "row_superset": 2
+  },
+  "gpt-4o|decompose_verify": {
+   "wrong_values": 40,
+   "column_projection": 7,
+   "row_superset": 1,
+   "row_subset": 5,
+   "empty": 5,
+   "float_tolerance": 2,
+   "exec_failure": 2
+  },
+  "gpt-6.2-sol|baseline": {
+   "column_projection": 2,
+   "wrong_values": 23,
+   "row_superset": 1,
+   "empty": 4,
+   "float_tolerance": 2,
+   "row_subset": 1,
+   "exec_failure": 5
+  },
+  "gpt-6.2-sol|decompose_verify": {
+   "column_projection": 3,
+   "wrong_values": 23,
+   "row_superset": 1,
+   "empty": 5,
+   "float_tolerance": 2,
+   "row_subset": 2
+  },
+  "anthropic:claude-haiku-5-5|baseline": {
+   "wrong_values": 24,
+   "row_superset": 3,
+   "empty": 7,
+   "column_projection": 4,
+   "row_subset": 3,
+   "float_tolerance": 3,
+   "exec_failure": 1
+  },
+  "anthropic:claude-haiku-5-5|decompose_verify": {
+   "wrong_values": 32,
+   "column_projection": 8,
+   "row_subset": 3,
+   "float_tolerance": 1,
+   "empty": 3,
+   "row_superset": 1
+  },
+  "anthropic:claude-sonnet-5-5|baseline": {
+   "exec_failure": 3,
+   "column_projection": 4,
+   "wrong_values": 15,
+   "row_superset": 2,
+   "row_subset": 3,
+   "float_tolerance": 2,
+   "empty": 1
+  },
+  "anthropic:claude-sonnet-5-5|decompose_verify": {
+   "wrong_values": 15,
+   "row_superset": 4,
+   "row_subset": 2,
+   "float_tolerance": 1,
+   "column_projection": 1
+  }
+ },
+ "hard_core": [
+  "23",
+  "352",
+  "416",
+  "639",
+  "726",
+  "931",
+  "1029",
+  "1115",
+  "1175",
+  "1189",
+  "1243",
+  "1376",
+  "1387",
+  "1531"
+ ]
+}

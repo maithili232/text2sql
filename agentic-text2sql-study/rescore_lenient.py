@@ -25,8 +25,10 @@ from bird_agents import results_match, run_gold_sql, run_sql
 RUNS = {  # model -> run tags (same as the paper's analysis)
     "gpt-4o": {"minidev_trial50", "minidev_v1"},
     "gpt-6.2-sol": {"sol_v1"},
-    "anthropic:claude-haiku-5-5": {"haiku_v1"},
-    "anthropic:claude-sonnet-5-5": {"sonnet_v1"},
+    # *_ext_v1: self_correction + schema_linking on the v1 set; *_rest_v1: the other 248 Mini-Dev
+    # questions (baseline + decompose_verify). Keys are per question, so adding tags only adds rows.
+    "anthropic:claude-haiku-5-5": {"haiku_v1", "haiku_ext_v1", "haiku_rest_v1"},
+    "anthropic:claude-sonnet-5-5": {"sonnet_v1", "sonnet_ext_v1", "sonnet_rest_v1"},
 }
 AGENTS = ["baseline", "self_correction", "schema_linking", "decompose_verify"]
 _START = re.compile(r"^\s*(WITH|SELECT)\b", re.IGNORECASE | re.MULTILINE)

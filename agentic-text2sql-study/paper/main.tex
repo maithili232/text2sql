@@ -1,5 +1,7 @@
 % ============================================================================
-% DRAFT v3 — four backbones; reframed around measurement artifacts (Dec 2026).
+% DRAFT v4 — all four agents on Haiku/Sonnet 5.5; full Mini-Dev extension for
+% baseline/decompose_verify on Haiku/Sonnet (runs of 2026-12-22); claim revised from
+% "artifacts explain the gains" to "artifacts inflate the gains".
 % Plain `article` so it compiles anywhere. Move into the venue template when chosen.
 %
 %   \todo{...}   — missing content. Never replace with an estimate.
@@ -7,8 +9,9 @@
 %
 % Every number comes from results/ via:
 %   python bird_eval_report.py ...   (Table 1 per backbone; see README)
-%   python paper_stats.py [model tags agents]      (Table 2, repair-stage statistics)
+%   python paper_stats.py [model tags agents]      (Table 3, repair-stage statistics)
 %   python rescore_lenient.py                      (format-tolerant sensitivity analysis)
+%   python full_minidev_stats.py                   (Table 1 tolerant deltas, Table 2, Sec. 4.3)
 %   python make_fig_cost.py                        (Figures 1-2; prints all plotted values)
 % ============================================================================
 \documentclass[11pt]{article}
@@ -34,7 +37,7 @@
 \lstset{basicstyle=\ttfamily\footnotesize, breaklines=true, frame=single, columns=fullflexible}
 
 \title{Do Agentic Text-to-SQL Pipelines Help?\\
-\large Label Noise and Output Format Explain the Gains:\\ A Controlled Four-Model Study on BIRD}
+\large Label Noise and Output Format Inflate the Gains:\\ A Controlled Four-Model Study on BIRD}
 \author{Akshat Lohakare \verify{name, affiliation} \\ University of Southern California \\ \texttt{mlohakar@usc.edu}}
 \date{}
 
@@ -50,19 +53,25 @@ controlled study in which pipelines share one backbone, one prompt family, and
 one harness, on four backbones (GPT-4o, GPT-6.2 Sol, Claude Haiku~5.5, Claude
 Sonnet~5.5), and score every prediction against both the original and an
 expert-corrected gold annotation of BIRD Mini-Dev. Two measurement artifacts
-account for every significant pipeline effect we observe. First, \emph{label
-noise}: on the 51 questions whose corrected gold changes the answer, a
-decompose--verify pipeline on GPT-4o scores 52.9\% against the original labels
-but 13.7\% against the corrected ones, and its advantage over single-shot
-generation shrinks by 27.5 points (95\% CI 5.9--49.0); the effect does not
-appear on the other three backbones. Second, \emph{output format}: the same
-pipeline's only significant accuracy gain ($+7.5$ points on Sonnet~5.5,
-$p=0.003$) comes mostly from the baseline occasionally wrapping its SQL in
-prose; with format-tolerant extraction the gain falls to $+3.5$ points
-($p=0.14$). Once both are controlled, no pipeline significantly improves
-accuracy on any backbone, while costing 3--5$\times$ more per question. We
-release the harness, question sets, and all per-question outputs.
-\todo{repository URL}
+inflate the pipeline gains we observe. First, \emph{label noise}: on the 51
+questions whose corrected gold changes the answer, a decompose--verify pipeline on
+GPT-4o scores 52.9\% against the original labels but 13.7\% against the corrected
+ones, and its advantage over single-shot generation shrinks by 27.5 points (95\%
+CI 5.9--49.0); the effect does not appear on the other three backbones. Second,
+\emph{output format}: on Sonnet~5.5 all three pipelines beat single-shot
+generation under standard scoring ($+4.0$ to $+7.5$ points, two significant),
+mostly because the baseline occasionally wraps its SQL in prose. Execution-guided
+self-correction, which repairs exactly these failures, gains $+4.0$ points under
+strict scoring and $0.0$ with format-tolerant extraction; decompose--verify's gain
+halves, from $+7.5$ to $+3.5$ ($p=0.14$). Over the full Mini-Dev (496 questions),
+a smaller decompose--verify gain on Sonnet~5.5 survives the format correction
+($+3.2$ points, 95\% CI 1.0--5.4) at 3.7$\times$ the cost, but it is not
+significant against the original labels or without the corrected questions. No
+pipeline significantly improves accuracy on the other three backbones. Pipeline
+gains measured on one backbone, against uncorrected labels, or with strict
+extraction alone can be several times their true size. We release the harness,
+question sets, and all per-question outputs at
+\url{https://github.com/maithili232/text2sql}.
 \end{abstract}
 
 % ----------------------------------------------------------------------------
@@ -99,26 +108,29 @@ ask:
     ranking of pipeline differences?
 \end{description}
 
-\paragraph{Findings.} Every significant pipeline effect we observe traces to a
-measurement artifact rather than better reasoning:
+\paragraph{Findings.} Most of the pipeline gains we observe trace to
+measurement artifacts rather than better reasoning:
 \begin{enumerate}
   \item \textbf{Label noise (RQ2).} On GPT-4o, a decompose--verify pipeline's
     apparent advantage on mislabeled questions comes largely from questions
     whose evidence hint shares the gold query's error, which the pipeline
     follows faithfully. The effect is absent on the three current-generation
-    backbones (\S\ref{sec:rq2}).
-  \item \textbf{Output format (RQ1).} The only significant accuracy gain---on
-    Claude Sonnet~5.5---comes mostly from the single-shot baseline
-    occasionally writing prose before its SQL; the pipeline's structured
-    prompts avoid this. Format-tolerant extraction removes most of the gain
+    backbones and for the other pipelines (\S\ref{sec:rq2}).
+  \item \textbf{Output format (RQ1).} On Claude Sonnet~5.5 all three pipelines
+    beat single-shot generation under strict scoring, mostly because the
+    baseline occasionally writes prose before its SQL. Self-correction's gain,
+    which comes from re-running exactly those failures, disappears under
+    format-tolerant extraction; decompose--verify's halves
     (\S\ref{sec:format}).
-  \item \textbf{No reasoning gain, at 3--5$\times$ the cost.} With both
-    controlled, no pipeline significantly improves accuracy on any of four
-    backbones. Execution-triggered repair is nearly inert because failures are
-    almost all semantic (\S\ref{sec:rq1}).
+  \item \textbf{A small residual gain, on one backbone.} Over the full Mini-Dev,
+    decompose--verify retains about 3 points on Sonnet~5.5 after the format
+    correction, at 3.7$\times$ the cost; the estimate is significant only under
+    corrected labels (\S\ref{sec:full}). On the other three backbones no
+    pipeline significantly improves accuracy, and execution-triggered repair is
+    nearly inert because failures are almost all semantic (\S\ref{sec:rq1}).
 \end{enumerate}
 We release an open harness with budget-capped, per-question cost accounting
-and all outputs. \todo{repository URL}
+and all outputs at \url{https://github.com/maithili232/text2sql}.
 
 % ----------------------------------------------------------------------------
 \section{Related Work}
@@ -187,18 +199,20 @@ differ only in graph topology. They share:
     rewrites the query; at most three executions. Queries that execute but
     return wrong results are never repaired.
   \item[\agent{schema\_linking}] A structured-output call first selects the
-    tables needed; generation sees only those. It keeps
+    tables needed; generation sees only those (the full schema is used if the
+    selection cannot be parsed or matches no table). It keeps
     \agent{self\_correction}'s repair loop, so the two differ only in table
     pruning.
   \item[\agent{decompose\_verify}] A planner writes a 3--6 step plan (no SQL) that
     must account for ``anything mentioned in the evidence''; the generator
     conditions on it; execution errors go to the fixer. Once a query executes, a
     structured-output verifier inspects question, evidence, plan, SQL, and up to
-    five result rows, and either passes it or returns feedback to a reviser.
+    five result rows, and either passes it or returns feedback to a reviser; a
+    verifier output that cannot be parsed counts as a pass.
     Fixer and reviser share a budget of three executions.
   \item[\agent{self\_consistency}] (Pilot only; Appendix~\ref{app:pilot}.)
-    Samples five candidates and returns a member of the largest group of
-    identical result sets.
+    Samples five candidates at temperature 0.7 and returns a member of the
+    largest group of identical result sets.
 \end{description}
 
 \subsection{Metric and format-tolerant extraction}
@@ -242,7 +256,11 @@ per-question interaction $[A_{\text{orig}}-B_{\text{orig}}]-[A_{\text{corr}}-B_{
 gold SQL but leaves questions and evidence untouched, so the model's input is
 identical under both gold sets. Of 498 questions, 83 (16.7\%) have a corrected
 gold query, but only 51 corrections (10.2\%) change the gold \emph{result}.
-Two uncorrected gold queries exceed the timeout and are excluded, leaving 496.
+Two uncorrected gold queries exceed the timeout and are excluded, leaving
+496.\footnote{One corrected gold query (question 347) takes about 17\,s, close to
+the 30\,s limit. Because the result-changing set is recomputed by executing gold
+queries, a heavily loaded machine can drop it from the 51; our released
+statistics use all 51.}
 
 \paragraph{Question set.} To fit a fixed budget we evaluate 248 questions: a
 random 200, stratified to Mini-Dev's difficulty mix (59 simple, 100 moderate,
@@ -250,6 +268,13 @@ random 200, stratified to Mini-Dev's difficulty mix (59 simple, 100 moderate,
 on the random 200; RQ2 on the 83 corrected questions and the 51 whose result
 changes. Only corrected questions can score differently under the two gold sets,
 so restricting RQ2 to them loses nothing.
+
+\paragraph{Full Mini-Dev extension.} For Haiku~5.5 and Sonnet~5.5 we later ran
+\agent{baseline} and \agent{decompose\_verify} on the remaining 248 scorable
+questions (81 simple, 119 moderate, 48 challenging), so that these two
+configurations cover all 496. These runs were added after the main analysis,
+to resolve a borderline estimate (\S\ref{sec:full}); the random 200 remain the
+primary RQ1 sample.
 
 \subsection{Backbones and protocol}
 
@@ -259,9 +284,11 @@ so restricting RQ2 to them loses nothing.
   \item \textbf{GPT-6.2 Sol} (OpenAI, \texttt{gpt-6.2-sol}): \agent{baseline} and
     \agent{decompose\_verify}.
   \item \textbf{Claude Haiku 5.5} (Anthropic, \texttt{claude-haiku-5-5}):
-    \agent{baseline} and \agent{decompose\_verify}.
+    all four agents; \agent{baseline} and \agent{decompose\_verify} also on the
+    full Mini-Dev.
   \item \textbf{Claude Sonnet 5.5} (Anthropic, \texttt{claude-sonnet-5-5}):
-    \agent{baseline} and \agent{decompose\_verify}.
+    all four agents; \agent{baseline} and \agent{decompose\_verify} also on the
+    full Mini-Dev.
 \end{itemize}
 The three current-generation models reason before answering and accept only
 their default sampling temperature, so they run at default temperature and
@@ -270,17 +297,24 @@ Structured outputs (schema linker, verifier) use the provider's native
 JSON-schema mode for GPT-4o, GPT-6.2 Sol, and Sonnet~5.5, and function calling
 for Haiku~5.5 (the LangChain default for Anthropic models, which Sonnet~5.5 does
 not accept). No automatic fallback to another model was enabled; refusals were
-logged for GPT-6.2 Sol and Sonnet~5.5, and none occurred. Each configuration runs once. GPT-4o results for
-50 of the random 200 come from a pilot run with identical code
-(Appendix~\ref{app:pilot}). Estimated API spend at list prices was about \$10
-(GPT-4o), \$4.30 (GPT-6.2 Sol), \$0.50 (Haiku~5.5), and \$7.70 (Sonnet~5.5).
+logged for GPT-6.2 Sol and Sonnet~5.5, and none occurred. Each configuration
+runs once, under a hard per-run budget cap. GPT-4o results for 50 of the random
+200 come from a pilot run with identical code (Appendix~\ref{app:pilot}). The
+GPT-4o \agent{decompose\_verify} run reached its cap after 189 of its 198 new
+questions; the remaining 9 were run separately with identical settings. The
+\agent{self\_correction} and \agent{schema\_linking} runs on Haiku~5.5 and
+Sonnet~5.5 and the full Mini-Dev extension were run a week after the other runs
+with unchanged code, after a 5-question smoke test.
+Estimated API spend at list prices was about \$9.80 (GPT-4o, excluding the
+pilot, which predates cost logging), \$4.30 (GPT-6.2 Sol), \$1.25 (Haiku~5.5),
+and \$19.60 (Sonnet~5.5).
 \verify{reconcile with billing pages}
 
 % ----------------------------------------------------------------------------
 \section{Results}
 \label{sec:results}
 
-\subsection{RQ1: No reasoning gain from pipelines on any backbone}
+\subsection{RQ1: Pipelines move accuracy on one backbone only}
 \label{sec:rq1}
 
 \begin{table}[t]
@@ -289,7 +323,8 @@ logged for GPT-6.2 Sol and Sonnet~5.5, and none occurred. Each configuration run
 \caption{Execution accuracy on the random 200 Mini-Dev questions (corrected
 gold, strict extraction). $\Delta$: difference from \agent{baseline} with paired
 bootstrap 95\% CI; W/L: questions only the agent / only baseline answered
-correctly; $p$: exact McNemar, Holm-corrected within backbone. $\Delta_{\text{tol}}$:
+correctly; $p$: exact McNemar, Holm-corrected over the pipelines run on each
+backbone. $\Delta_{\text{tol}}$:
 the same difference under format-tolerant extraction (\S\ref{sec:format}). Cost
 per question at list prices; for GPT-4o averaged over the 150 questions run after
 cost logging was added.}
@@ -309,13 +344,17 @@ Backbone & Agent & Simp. & Mod. & Chal. & Overall [95\% CI] & $\Delta$ [95\% CI]
  & \agent{baseline}          & 88.1 & 79.0 & 75.6 & 81.0 [75.0, 85.8] & ---                     & ---   & ---  & ---    & .0041 \\
  & \agent{decompose\_verify} & 88.1 & 82.0 & 73.2 & 82.0 [76.1, 86.7] & $+1.0$ [$-3.0$, $+5.0$] & 9/7   & 0.80 & $+1.0$ & .0132 \\
 \midrule
-\multirow{2}{*}{Haiku 5.5}
+\multirow{4}{*}{Haiku 5.5}
  & \agent{baseline}          & 84.7 & 77.0 & 68.3 & 77.5 [71.2, 82.7] & ---                     & ---   & ---  & ---    & .0004 \\
- & \agent{decompose\_verify} & 84.7 & 75.0 & 65.9 & 76.0 [69.6, 81.4] & $-1.5$ [$-6.5$, $+3.5$] & 11/14 & 0.69 & $-1.5$ & .0015 \\
+ & \agent{self\_correction}  & 83.1 & 81.0 & 73.2 & 80.0 [73.9, 85.0] & $+2.5$ [$-1.0$, $+6.0$] & 9/4   & 0.80 & $+2.5$ & .0004 \\
+ & \agent{schema\_linking}   & 84.7 & 77.0 & 63.4 & 76.5 [70.2, 81.8] & $-1.0$ [$-5.5$, $+3.5$] & 9/11  & 1.00 & $-1.0$ & .0006 \\
+ & \agent{decompose\_verify} & 84.7 & 75.0 & 65.9 & 76.0 [69.6, 81.4] & $-1.5$ [$-6.5$, $+3.5$] & 11/14 & 1.00 & $-1.5$ & .0015 \\
 \midrule
-\multirow{2}{*}{Sonnet 5.5}
+\multirow{4}{*}{Sonnet 5.5}
  & \agent{baseline}          & 88.1 & 78.0 & 78.0 & 81.0 [75.0, 85.8] & ---                     & ---   & ---  & ---    & .0066 \\
- & \agent{decompose\_verify} & 93.2 & 89.0 & 80.5 & 88.5 [83.3, 92.2] & $+7.5$ [$+3.0$, $+12.0$] & 19/4  & \textbf{0.003} & $+3.5$ & .0241 \\
+ & \agent{self\_correction}  & 91.5 & 82.0 & 82.9 & 85.0 [79.4, 89.3] & $+4.0$ [$+0.0$, $+8.0$] & 12/4  & 0.077 & $0.0$ & .0068 \\
+ & \agent{schema\_linking}   & 89.8 & 88.0 & 82.9 & 87.5 [82.2, 91.4] & $+6.5$ [$+3.0$, $+10.5$] & 14/1 & \textbf{0.003} & $+2.5$ & .0098 \\
+ & \agent{decompose\_verify} & 93.2 & 89.0 & 80.5 & 88.5 [83.3, 92.2] & $+7.5$ [$+3.0$, $+12.0$] & 19/4  & \textbf{0.005} & $+3.5$ & .0241 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -326,23 +365,28 @@ Backbone & Agent & Simp. & Mod. & Chal. & Overall [95\% CI] & $\Delta$ [95\% CI]
 \caption{Accuracy vs.\ estimated cost per question on the random 200 (corrected
 gold, strict extraction), \agent{baseline} and \agent{decompose\_verify} joined per
 backbone. Vertical bars: 95\% Wilson intervals. The pipeline costs 3--5$\times$
-more on every backbone; only on Sonnet~5.5 does it move accuracy up, and most of
-that gain is a format effect (\S\ref{sec:format}). Changing the backbone moves
+more on every backbone; only on Sonnet~5.5 does it move accuracy up, and about
+half of that gain is a format effect (\S\ref{sec:format}). Changing the backbone moves
 accuracy more than any pipeline.}
 \label{fig:cost}
 \end{figure}
 
 On three of four backbones no pipeline changes accuracy: every difference is
-within 2 points and the intervals bound any true improvement at about 5 points
-(Table~\ref{tab:rq1}, Figure~\ref{fig:cost}). \agent{decompose\_verify} costs
+within 2.5 points and the intervals bound any true improvement at about 6 points
+(Table~\ref{tab:rq1}, Figure~\ref{fig:cost}). On Sonnet~5.5, by contrast, all
+three pipelines beat the baseline under strict scoring, \agent{schema\_linking}
+($+6.5$) and \agent{decompose\_verify} ($+7.5$) significantly; most of these gains
+are a format effect (\S\ref{sec:format}). \agent{decompose\_verify} costs
 5.0$\times$ (GPT-4o), 3.2$\times$ (GPT-6.2 Sol), 3.6$\times$ (Haiku~5.5), and
-3.7$\times$ (Sonnet~5.5) the baseline per question. The one significant gain,
-$+7.5$ points on Sonnet~5.5, is analyzed in \S\ref{sec:format}.
+3.7$\times$ (Sonnet~5.5) the baseline per question; \agent{schema\_linking} about
+1.4--1.5$\times$; \agent{self\_correction} about the same as the baseline.
 
 \paragraph{Why repair does not help.} Execution-triggered repair rarely has
 anything to repair: on GPT-4o, \agent{self\_correction}'s fixer fired on 5 of 200
 questions and \agent{schema\_linking}'s on 1, because almost every failure
-executes but returns the wrong result (54 of 58 baseline failures).
+executes but returns the wrong result (54 of 58 baseline failures). On Haiku~5.5
+each fixer fired once. Only on Sonnet~5.5 did they fire often (8 and 9 of 200),
+which is where the baseline produced unexecutable output (\S\ref{sec:format}).
 \agent{decompose\_verify} revised (or, rarely, repaired) its query on 67 of 200
 questions with GPT-4o but on only 15 (Haiku), 7 (Sol), and 4 (Sonnet), and on
 the questions where it intervened it was no more accurate than baseline (GPT-4o:
@@ -353,7 +397,7 @@ the questions where it intervened it was no more accurate than baseline (GPT-4o:
 Appendix~\ref{app:pilot}); on the 200-question set containing those 50 it
 trails by 2.
 
-\subsection{Output format explains the only significant gain}
+\subsection{Output format explains most of Sonnet~5.5's gains}
 \label{sec:format}
 
 On Sonnet~5.5, 13 of 200 baseline queries failed to execute, against none for
@@ -369,10 +413,68 @@ Under format-tolerant extraction, Sonnet~5.5's baseline rises from 81.0\% to
 85.0\% [79.4, 89.3] and the pipeline's advantage falls from $+7.5$ to $+3.5$
 points [$-0.5$, $+7.5$] (12 wins, 5 losses; $p=0.14$). No other backbone or agent
 is affected: across all other configurations only one failed query was
-recoverable, and it was still wrong. The behavior is specific to one backbone's
+recoverable, and it was still wrong. (GPT-6.2 Sol's 5 baseline failures on the
+random 200 are all timeouts, not format errors; they account for 5 of
+\agent{decompose\_verify}'s 9 wins there.) The behavior is specific to one backbone's
 single-shot outputs---a property of the model--prompt pair rather than of the
 pipeline's reasoning---yet under the standard metric it is indistinguishable from
 a reasoning gain.
+
+\paragraph{The other two pipelines confirm it.} The tolerant extractor was
+defined after we saw Sonnet's failures, but \agent{self\_correction} gives a test
+that does not depend on it. It differs from \agent{baseline} only in passing a
+query that fails to execute to the fixer, and on Sonnet~5.5 it never returned an
+unexecutable query. Its $+4.0$-point advantage (12 wins, 4 losses) disappears
+exactly under tolerant extraction (4 wins, 4 losses; $\Delta_{\text{tol}} = 0.0$):
+everything it gained, it gained by repairing format. \agent{schema\_linking},
+which keeps the same repair loop, gains $+6.5$ points (14 wins, 1 loss; Holm
+$p=0.003$) under strict scoring and $+2.5$ [$0.0$, $+5.0$] (6 wins, 1 loss;
+$p=0.13$) under tolerant extraction.
+
+\subsection{Robustness: the full Mini-Dev}
+\label{sec:full}
+
+\begin{table}[t]
+\centering
+\small
+\caption{\agent{decompose\_verify} vs.\ \agent{baseline} on Haiku~5.5 and
+Sonnet~5.5, extended to all 496 scorable Mini-Dev questions (corrected gold).
+``New 248'': only the questions outside the main question set. Paired bootstrap
+95\% CIs; $p$: exact McNemar, uncorrected.}
+\label{tab:full}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccc}
+\toprule
+Backbone & Questions & Base.\ (strict / tol.) & $\Delta$ strict [95\% CI] & $\Delta$ tolerant [95\% CI] & W/L, $p$ (tol.) \\
+\midrule
+\multirow{2}{*}{Haiku 5.5}
+ & new 248 & 81.0 / 81.0 & $-0.4$ [$-4.4$, $+3.6$] & $-0.4$ [$-4.4$, $+3.6$] & 12/13, 1.00 \\
+ & all 496 & 75.8 / 75.8 & $-0.8$ [$-3.8$, $+2.2$] & $-0.8$ [$-3.8$, $+2.2$] & 26/30, 0.69 \\
+\midrule
+\multirow{2}{*}{Sonnet 5.5}
+ & new 248 & 86.3 / 88.3 & $+4.4$ [$+1.2$, $+7.7$] & $+2.4$ [$0.0$, $+5.2$]  & 9/3, 0.15 \\
+ & all 496 & 79.8 / 82.5 & $+5.8$ [$+3.4$, $+8.3$] & $+3.2$ [$+1.0$, $+5.4$] & 24/8, \textbf{0.007} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Because Sonnet~5.5's tolerant estimate on the random 200 was borderline ($+3.5$
+[$-0.5$, $+7.5$]), we ran \agent{baseline} and \agent{decompose\_verify} on Haiku
+and Sonnet over the remaining 248 questions (Table~\ref{tab:full}). On the new
+questions the pattern repeats: Sonnet's baseline again failed to execute 7
+queries, 6 of them recoverable prose, and the pipeline's advantage falls from
+$+4.4$ to $+2.4$ points under tolerant extraction. Pooled over all 496, a residual
+advantage of $+3.2$ points [$+1.0$, $+5.4$] remains ($p=0.007$), against a strict
+estimate of $+5.8$. The residual is fragile: without the 83 corrected questions it
+is $+2.4$ [$0.0$, $+4.8$] ($p=0.08$), and scored against the original labels it is
+$+2.2$ [$0.0$, $+4.6$] ($p=0.09$). Part of it therefore comes from the corrected
+questions, on which Sonnet's \agent{decompose\_verify} agrees with the corrected
+gold more often than its baseline does (Table~\ref{tab:rq2}). On Haiku~5.5 there
+is no effect on the new questions or overall.
+
+We read this as a real but small gain for \agent{decompose\_verify} on one
+backbone, of about 2--3 points at 3.7$\times$ the cost: roughly half the
+$+5.8$-point gain the standard metric reports on the same 496 questions.
 
 \subsection{RQ2: Label correction changes conclusions on one backbone}
 \label{sec:rq2}
@@ -385,7 +487,9 @@ a reasoning gain.
 ``Lost'': how much of the agent's advantage over baseline disappears under
 correction (positive = the original-gold advantage was label-driven), paired
 bootstrap 95\% CI. Strict extraction; under tolerant extraction only Sonnet~5.5's
-51-question value changes ($-9.8$ [$-29.4$, $+5.9$]).}
+values change (83 / 51 questions: \agent{self\_correction} $-1.2$ / $-2.0$,
+\agent{schema\_linking} $0.0$ / $0.0$, \agent{decompose\_verify} $-6.0$ / $-9.8$;
+all intervals span zero).}
 \label{tab:rq2}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{llcccccc}
@@ -404,12 +508,16 @@ Backbone & Agent & Orig. & Corr. & Lost [95\% CI] & Orig. & Corr. & Lost [95\% C
  & \agent{baseline}          & 51.8 & 61.4 & ---                      & 29.4 & 45.1 & --- \\
  & \agent{decompose\_verify} & 43.4 & 55.4 & $-2.4$ [$-9.6$, $+3.6$]  & 23.5 & 43.1 & $-3.9$ [$-15.7$, $+5.9$] \\
 \midrule
-\multirow{2}{*}{Haiku 5.5}
+\multirow{4}{*}{Haiku 5.5}
  & \agent{baseline}          & 55.4 & 47.0 & ---                      & 39.2 & 25.5 & --- \\
+ & \agent{self\_correction}  & 57.8 & 48.2 & $+1.2$ [$-4.8$, $+8.4$]  & 41.2 & 25.5 & $+2.0$ [$-9.8$, $+13.7$] \\
+ & \agent{schema\_linking}   & 59.0 & 45.8 & $+4.8$ [$-6.0$, $+16.9$] & 45.1 & 23.5 & $+7.8$ [$-9.8$, $+25.5$] \\
  & \agent{decompose\_verify} & 48.2 & 43.4 & $-3.6$ [$-14.5$, $+7.2$] & 37.3 & 29.4 & $-5.9$ [$-23.5$, $+11.8$] \\
 \midrule
-\multirow{2}{*}{Sonnet 5.5}
+\multirow{4}{*}{Sonnet 5.5}
  & \agent{baseline}          & 60.2 & 45.8 & ---                      & 47.1 & 23.5 & --- \\
+ & \agent{self\_correction}  & 62.7 & 47.0 & $+1.2$ [$-3.6$, $+6.0$]  & 49.0 & 23.5 & $+2.0$ [$-5.9$, $+9.8$] \\
+ & \agent{schema\_linking}   & 67.5 & 50.6 & $+2.4$ [$-4.8$, $+9.6$]  & 54.9 & 27.5 & $+3.9$ [$-7.8$, $+15.7$] \\
  & \agent{decompose\_verify} & 66.3 & 55.4 & $-3.6$ [$-15.7$, $+7.2$] & 51.0 & 33.3 & $-5.9$ [$-25.5$, $+11.8$] \\
 \bottomrule
 \end{tabular}
@@ -433,8 +541,11 @@ under the original gold but wrong under the corrected gold on 27, and the revers
 on only 7 (exact McNemar $p = 0.001$). Evaluated against the original labels
 only, it would have looked like the strongest pipeline on exactly the mislabeled
 questions. On the three current-generation backbones there is no such effect
-(Figure~\ref{fig:models}b): every interval spans zero, and the point estimates
-have the opposite sign. GPT-6.2 Sol is notable in agreeing \emph{more} with the
+(Figure~\ref{fig:models}b): every interval spans zero, and
+\agent{decompose\_verify}'s point estimates have the opposite sign. Nor does the
+effect appear for \agent{self\_correction} or \agent{schema\_linking} on any
+backbone where they were run: their estimates range from $-2.0$ to $+7.8$ points,
+all with intervals spanning zero. GPT-6.2 Sol is notable in agreeing \emph{more} with the
 corrected labels than with the original ones (baseline 29.4\% $\to$ 45.1\% on the
 51 questions).
 
@@ -459,19 +570,70 @@ on the newer backbones (4--15), which may explain why the effect appears only
 there; with four backbones we cannot isolate the responsible property.
 
 \subsection{Error analysis}
-\todo{Manually label 30--50 wrong-result failures with the E1--E4 taxonomy of
-\citet{jin2026pervasive}; quantify floating-point mismatches (mathematically
-equivalent queries failing exact comparison).}
+\label{sec:errors}
+
+\paragraph{How predictions fail.} We re-executed every wrong prediction on the
+random 200 (format-tolerant extraction) and compared its result with the gold
+result (Table~\ref{tab:errors}). About 60\% of failures return genuinely
+different values. Rounding or text-versus-number differences account for at most
+3 failures per configuration, so strict comparison of numbers matters little. The
+largest near-miss category is the right rows with extra or reordered columns
+(e.g.\ returning team names alongside the requested speeds): 7--10 failures per
+agent on GPT-4o, about 15\% of its errors, which the metric counts as wrong.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Wrong baseline predictions on the random 200 (corrected gold,
+format-tolerant), by how the result differs from the gold result. Pipelines show
+the same pattern (released with our outputs).}
+\label{tab:errors}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccccc}
+\toprule
+Backbone & Wrong & Fails & Empty & Numeric & Extra/reord.\ cols & Too few rows & Too many & Other values \\
+\midrule
+GPT-4o      & 58 & 3 & 4 & 3 & 8 & 5 & 1 & 34 \\
+GPT-6.2 Sol & 38 & 5 & 4 & 2 & 2 & 1 & 1 & 23 \\
+Haiku 5.5   & 45 & 1 & 7 & 3 & 4 & 3 & 3 & 24 \\
+Sonnet 5.5  & 30 & 3 & 1 & 2 & 4 & 3 & 2 & 15 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Questions every backbone fails.} Fourteen of the 200 questions defeat
+all four baselines. We labeled each as a model error or a residual benchmark
+problem, using the E1--E4 categories of \citet{jin2026pervasive} where they
+apply. Only one is a clear model error (counting duplicated join rows instead of
+distinct cards). Four are evaluation artifacts in which the answer is
+substantively right: a numeric value returned as a number rather than text,
+extra columns, or a hidden filter for missing values. Two are ambiguous (E4), one
+has questionable gold logic (E1), and one needs domain knowledge absent from the
+hint (E3). The largest group, five questions, arises because the SQL-only
+correction fixed the gold query but left the evidence hint unchanged: the hint
+now contradicts the corrected gold (e.g.\ it says to divide by one player's
+rating while the corrected gold divides by the other's), and every model that
+follows the hint is marked wrong. This mirrors RQ2 from the other side: there a
+pipeline \emph{gained} by following hints that shared the original gold's error;
+here all models \emph{lose} by following hints that contradict the corrected
+gold. \verify{hard-core labels (results/error\_hardcore\_labels\_draft.md) are an
+AI-assisted draft pending author review}
 
 % ----------------------------------------------------------------------------
 \section{Discussion}
 
-\paragraph{Pipeline gains are easy to mismeasure.} Both significant effects in
-our study---a label-driven advantage on GPT-4o and a format-driven advantage on
-Sonnet~5.5---would have been reported as pipeline gains under the standard
-protocol, on one backbone each. Neither reflects better SQL. We recommend that
+\paragraph{Pipeline gains are easy to mismeasure.} Under the standard
+protocol---original labels, strict extraction, one backbone---our study would have
+reported large pipeline gains: a 27.5-point advantage for
+\agent{decompose\_verify} on GPT-4o's mislabeled questions, and $+4.0$ to $+7.5$
+points for every pipeline on Sonnet~5.5. After correcting labels and format, one
+gain remains: about 2--3 points for \agent{decompose\_verify} on Sonnet~5.5, and
+it is significant only over the full Mini-Dev under corrected labels. We
+recommend that
 pipeline evaluations (i) report results against audited labels, or at least
-on questions whose labels have been checked; (ii) report execution-failure rates
+on questions whose labels have been checked---and correct evidence hints together
+with gold queries, since a corrected query with an uncorrected hint creates new
+conflicts (\S\ref{sec:errors}); (ii) report execution-failure rates
 and a format-tolerant score alongside strict \EX, since a pipeline's prompts can
 fix formatting rather than reasoning; and (iii) test more than one backbone, since
 both artifacts were backbone-specific.
@@ -483,8 +645,9 @@ GPT-4o's cost per question.
 
 \paragraph{Repair targets the wrong failure mode.} Execution-triggered repair
 addresses queries that fail to run, which modern models rarely produce; the
-failures that remain are semantic. Where format failures do occur, robust
-extraction fixes them at no model cost.
+failures that remain are semantic. The one backbone where repair helped,
+Sonnet~5.5, is the one where it was repairing format, and robust extraction does
+that at no model cost.
 
 % ----------------------------------------------------------------------------
 \section{Threats to Validity}
@@ -494,7 +657,7 @@ extraction fixes them at no model cost.
   \item \textbf{Minimal agents.} Our agents are lightweight instantiations of
     each family, not tuned reproductions of published systems; conclusions
     concern mechanisms, not specific systems. \agent{self\_correction} and
-    \agent{schema\_linking} were run on GPT-4o only.
+    \agent{schema\_linking} were not run on GPT-6.2 Sol.
   \item \textbf{Different sampling settings.} GPT-4o runs at temperature 0; the
     reasoning models run at their default temperature and reasoning effort,
     which they require. Comparisons are within backbone, so this does not affect
@@ -505,12 +668,19 @@ extraction fixes them at no model cost.
     and the verifier, which revised or repaired 15 of 200 queries on Haiku, so it
     cannot account for the pattern of results.
   \item \textbf{Post-hoc format analysis.} The tolerant extractor was defined
-    after observing Sonnet's failures. It is a simple, uniformly applied rule, and
-    we report strict results as primary.
+    after observing Sonnet's failures. It is a simple, uniformly applied rule, we
+    report strict results as primary, and \agent{self\_correction}'s results
+    (\S\ref{sec:format}) give a check that does not depend on it.
+  \item \textbf{Data-dependent extension.} The full Mini-Dev runs were added
+    after seeing a borderline estimate on the random 200, and the residual gain
+    they show is significant in one of three analyses (\S\ref{sec:full}); we
+    report all three. They were run a week after the main runs; a silent
+    provider-side model update in between cannot be excluded.
   \item \textbf{One run per configuration.} API models are not fully
     deterministic (Appendix~\ref{app:pilot}); we did not repeat runs.
-  \item \textbf{Subset evaluation.} RQ1 uses 200 of 496 questions; RQ2 uses all
-    corrected questions. Intervals reflect this.
+  \item \textbf{Subset evaluation.} RQ1 uses 200 of 496 questions (all 496 for
+    two configurations on two backbones); RQ2 uses all corrected questions.
+    Intervals reflect this.
   \item \textbf{Qualitative labels.} The RQ2 case categories were drafted with an
     AI assistant and checked by one human annotator (the author); there is no
     inter-annotator agreement measure, and categories can overlap.
@@ -537,10 +707,16 @@ than on a small synthetic set, but that set is much easier than BIRD, so the
 comparison cannot separate memorization from schema difficulty. We are building
 a difficulty-matched control---two unseen, BIRD-like databases with 120 reviewed
 questions---and will report the comparison with an analysis plan fixed in
-advance. Unlike synonym-based robustness tests~\citep{chang2023drspider}, this
+advance. \verify{results/ contains a partial GPT-4o baseline run on this set
+(run 20261215-193811, 76 of 120 questions, 90.8\%, stopped early), started 46\,s
+after ANALYSIS\_PLAN.md was last saved and before review.md was finalized; the
+plan states it was written and reviewed on 2026-12-16 ``before any model was
+run''. 90.8\% is outside the plan's $\pm$10-point difficulty check. Reconcile
+the plan and this sentence before submission.} Unlike synonym-based robustness tests~\citep{chang2023drspider}, this
 isolates memorized names rather than lexical variation.
 
-\paragraph{Broader coverage.} All pipelines on all backbones, repeated runs to
+\paragraph{Broader coverage.} All pipelines on GPT-6.2 Sol and all questions on
+every configuration, repeated runs to
 quantify run-to-run variance, other prompt formats (e.g.\ structured output for
 the generator, which would remove format failures by construction), and harder
 benchmarks such as Spider~2.0~\citep{lei2025spider2}.
@@ -549,18 +725,20 @@ benchmarks such as Spider~2.0~\citep{lei2025spider2}.
 \section{Conclusion}
 
 With the backbone held fixed, the agentic pipelines we tested produced no
-significant reasoning gain on BIRD Mini-Dev on any of four backbones, while
-costing three to five times more. Each significant effect we did observe was a
-measurement artifact: on GPT-4o, a pipeline's advantage on mislabeled questions
-came from faithfully reproducing errors shared by the evidence hints and the gold
-queries; on Sonnet~5.5, its accuracy gain came mostly from fixing the baseline's
-output format. Pipeline gains reported on one backbone, against uncorrected
-labels, or without separating format failures from query errors should be
-interpreted with corresponding care.
+significant accuracy gain on BIRD Mini-Dev on three of four backbones, while
+costing up to five times more. Most of the gains we did observe were measurement
+artifacts: on GPT-4o, a pipeline's advantage on mislabeled questions came from
+faithfully reproducing errors shared by the evidence hints and the gold queries;
+on Sonnet~5.5, all three pipelines gained mostly by fixing the baseline's output
+format, and self-correction gained only that way. What remains is a gain of about
+2--3 points for decompose--verify on one backbone, roughly half its apparent size
+and at 3.7$\times$ the cost. Pipeline gains reported on one backbone, against
+uncorrected labels, or without separating format failures from query errors
+should be interpreted with corresponding care.
 
 \section*{Limitations}
 One benchmark family (BIRD), English only, SQLite only; four backbones, one run
-each; two of four pipelines tested on one backbone only; minimal pipelines;
+each; two of four pipelines tested on three backbones only; minimal pipelines;
 costs at list prices at one point in time; no control for possible memorization
 of BIRD (see Future Work).
 

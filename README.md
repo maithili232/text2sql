@@ -1,7 +1,7 @@
 # Do Agentic Text-to-SQL Pipelines Help?
 
-Code, data, and per-question outputs for **"Do Agentic Text-to-SQL Pipelines Help? A Controlled
-Two-Model Study on BIRD with Corrected Labels"** (paper source in
+Code, data, and per-question outputs for **"Do Agentic Text-to-SQL Pipelines Help? Label Noise and
+Output Format Inflate the Gains: A Controlled Four-Model Study on BIRD"** (paper source in
 [`agentic-text2sql-study/paper/`](agentic-text2sql-study/paper/)).
 
 We compare text-to-SQL pipeline architectures with the backbone model held fixed, on four backbones
@@ -20,16 +20,32 @@ the original and an expert-corrected gold annotation of BIRD Mini-Dev
 | Claude Haiku 5.5 | 77.5% | −1.5 [−6.5, +3.5] | −1.5 | −5.9 [−23.5, +11.8] | 3.6× |
 | Claude Sonnet 5.5 | 81.0% | **+7.5 [+3.0, +12.0]** | +3.5 [−0.5, +7.5] | −5.9 [−25.5, +11.8] | 3.7× |
 
-Every significant effect is a measurement artifact rather than better reasoning:
+On Haiku 5.5 and Sonnet 5.5, `self_correction` and `schema_linking` were also run (random 200):
+
+| Backbone | Agent | Δ accuracy (strict) | Δ accuracy (format-tolerant) | Cost vs. baseline |
+|---|---|---|---|---|
+| Claude Haiku 5.5 | `self_correction` | +2.5 [−1.0, +6.0] | +2.5 | 1.0× |
+| Claude Haiku 5.5 | `schema_linking` | −1.0 [−5.5, +3.5] | −1.0 | 1.4× |
+| Claude Sonnet 5.5 | `self_correction` | +4.0 [+0.0, +8.0] | **0.0** [−3.0, +3.0] | 1.0× |
+| Claude Sonnet 5.5 | `schema_linking` | **+6.5 [+3.0, +10.5]** | +2.5 [0.0, +5.0] | 1.5× |
+
+And `decompose_verify` vs. `baseline` on the **full Mini-Dev (496 questions)**: Sonnet 5.5 +5.8
+[+3.4, +8.3] strict, **+3.2 [+1.0, +5.4]** format-tolerant (p = 0.007); Haiku 5.5 −0.8 [−3.8, +2.2].
+
+Measurement artifacts inflate the pipeline gains:
 
 1. **Label noise.** On GPT-4o, `decompose_verify`'s apparent advantage on mislabeled questions comes
    largely from faithfully following evidence hints that share the gold query's error. Absent on the
-   three current-generation backbones.
-2. **Output format.** The only significant accuracy gain (Sonnet 5.5) comes mostly from the baseline
-   occasionally writing prose before its SQL; format-tolerant extraction (`rescore_lenient.py`)
-   removes most of it.
-3. With both controlled, **no pipeline significantly beats single-shot generation on any backbone**,
-   at 3–5× the cost; execution-triggered repair almost never fires.
+   three current-generation backbones and for the other pipelines.
+2. **Output format.** On Sonnet 5.5 every pipeline beats the baseline under strict scoring, mostly
+   because the baseline occasionally writes prose before its SQL. `self_correction`'s gain comes
+   entirely from re-running those failures and vanishes under format-tolerant extraction
+   (`rescore_lenient.py`); `decompose_verify`'s halves.
+3. **A small residual gain on one backbone.** Over the full Mini-Dev, `decompose_verify` keeps about
+   3 points on Sonnet 5.5 at 3.7× the cost. It is significant only under corrected labels (+2.2,
+   p = 0.09 against original labels; +2.4, p = 0.08 without the corrected questions). No pipeline
+   significantly beats single-shot generation on the other three backbones, and execution-triggered
+   repair almost never fires except to fix format.
 
 ## Repository layout
 
@@ -45,11 +61,14 @@ agentic-text2sql-study/
   bird_eval_report.py    report: accuracy + CIs, paired tests, original-vs-corrected gold
   paper_stats.py         RQ2 interaction, repair-stage statistics -> results/paper_stats*.json
   rescore_lenient.py     format-tolerant re-scoring of failed predictions -> results/lenient_rescore.json
+  full_minidev_stats.py  strict vs format-tolerant paired tests (random 200, full 496, robustness)
   make_fig_cost.py       Figures 1-2 (accuracy vs. cost; per-backbone forest plot)
   make_question_set.py   builds the 248-question set (random 200 + all corrected)
+  make_rest_set.py       builds the other 248 scorable Mini-Dev questions (full-496 extension)
   rq2_cases.py           dumps RQ2 cases for qualitative analysis
   run_minidev_*.ps1      exact commands for each backbone's experiments
-                         (v1 = GPT-4o, haiku, sonnet, sol)
+                         (v1 = GPT-4o, haiku, sonnet, sol; ext = extra agents + full Mini-Dev
+                         on Haiku/Sonnet)
   tool_use_*.py          a second task (tool use) for the harness; not part of the paper
   results/               every run: <run_id>.jsonl (one record per question) + _meta.json
   paper/                 LaTeX source, bibliography, figure
@@ -90,23 +109,26 @@ cd agentic-text2sql-study
 python bird_eval_report.py --dataset bird_minidev --run_tag minidev_trial50,minidev_v1 \
     --agents baseline,self_correction,schema_linking,decompose_verify \
     --questions_file results/question_set_minidev_v1.json --part random
-python bird_eval_report.py --dataset bird_minidev --run_tag haiku_v1 \
+python bird_eval_report.py --dataset bird_minidev --run_tag haiku_v1,haiku_ext_v1 \
     --questions_file results/question_set_minidev_v1.json --part random
-#   (repeat with --run_tag sol_v1 / sonnet_v1 for the other backbones)
-# Table 2 (RQ2) and repair statistics
+#   (repeat with --run_tag sonnet_v1,sonnet_ext_v1 and sol_v1 for the other backbones)
+# RQ2 table and repair statistics
 python paper_stats.py
-python paper_stats.py anthropic:claude-haiku-5-5 haiku_v1 baseline,decompose_verify
+python paper_stats.py anthropic:claude-haiku-5-5 haiku_v1,haiku_ext_v1 baseline,self_correction,schema_linking,decompose_verify
 python paper_stats.py gpt-6.2-sol sol_v1 baseline,decompose_verify
-python paper_stats.py anthropic:claude-sonnet-5-5 sonnet_v1 baseline,decompose_verify
+python paper_stats.py anthropic:claude-sonnet-5-5 sonnet_v1,sonnet_ext_v1 baseline,self_correction,schema_linking,decompose_verify
 # Format-tolerant sensitivity analysis, then Figures 1-2
 python rescore_lenient.py
 python make_fig_cost.py
+# Format-tolerant Table 1 deltas and the full-Mini-Dev table (needs rescore_lenient.py first)
+python full_minidev_stats.py
 ```
 
 **Re-running the experiments (costs money).** The exact commands are in
 `agentic-text2sql-study/run_minidev_*.ps1`: GPT-4o (`v1`, about $10 at list prices), GPT-6.2 Sol
 (`sol`, about $4.30), Claude Haiku 5.5 (`haiku`, about $0.50), Claude Sonnet 5.5 (`sonnet`, about
-$7.70). Every run takes a hard `--budget_usd` cap and stops cleanly when it is reached.
+$7.70), and the extension runs (`ext haiku`, about $0.75; `ext sonnet`, about $11.90). Every run
+takes a hard `--budget_usd` cap and stops cleanly when it is reached.
 Results will differ slightly from ours: API models are not fully deterministic.
 
 ## Licenses
@@ -120,7 +142,7 @@ Results will differ slightly from ours: API models are not fully deterministic.
 
 ```bibtex
 @misc{lohakare2027agentictext2sql,
-  title  = {Do Agentic Text-to-SQL Pipelines Help? Label Noise and Output Format Explain the Gains: A Controlled Four-Model Study on BIRD},
+  title  = {Do Agentic Text-to-SQL Pipelines Help? Label Noise and Output Format Inflate the Gains: A Controlled Four-Model Study on BIRD},
   author = {Lohakare, Akshat},
   year   = {2027},
   note   = {Workshop submission; update when published}
