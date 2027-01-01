@@ -20,10 +20,14 @@ the original and an expert-corrected gold annotation of BIRD Mini-Dev
 | Claude Haiku 5.5 | 77.5% | −1.5 [−6.5, +3.5] | −1.5 | −5.9 [−23.5, +11.8] | 3.6× |
 | Claude Sonnet 5.5 | 81.0% | **+7.5 [+3.0, +12.0]** | +3.5 [−0.5, +7.5] | −5.9 [−25.5, +11.8] | 3.7× |
 
-On Haiku 5.5 and Sonnet 5.5, `self_correction` and `schema_linking` were also run (random 200):
+`self_correction` and `schema_linking` vs. `baseline` (random 200, corrected gold):
 
 | Backbone | Agent | Δ accuracy (strict) | Δ accuracy (format-tolerant) | Cost vs. baseline |
 |---|---|---|---|---|
+| GPT-4o | `self_correction` | +1.0 [−1.5, +3.5] | +1.0 | 1.0× |
+| GPT-4o | `schema_linking` | +0.5 [−4.0, +5.0] | +0.5 | 1.4× |
+| GPT-6.2 Sol | `self_correction` | +2.0 [−1.5, +5.5] | +2.0 | 1.0× |
+| GPT-6.2 Sol | `schema_linking` | +1.5 [−2.5, +5.5] | +1.5 | 1.5× |
 | Claude Haiku 5.5 | `self_correction` | +2.5 [−1.0, +6.0] | +2.5 | 1.0× |
 | Claude Haiku 5.5 | `schema_linking` | −1.0 [−5.5, +3.5] | −1.0 | 1.4× |
 | Claude Sonnet 5.5 | `self_correction` | +4.0 [+0.0, +8.0] | **0.0** [−3.0, +3.0] | 1.0× |
@@ -45,7 +49,7 @@ Measurement artifacts inflate the pipeline gains:
    3 points on Sonnet 5.5 at 3.7× the cost. It is significant only under corrected labels (+2.2,
    p = 0.09 against original labels; +2.4, p = 0.08 without the corrected questions). No pipeline
    significantly beats single-shot generation on the other three backbones, and execution-triggered
-   repair almost never fires except to fix format.
+   repair almost never fires except to fix format (Sonnet) or the occasional timeout (Sol, 5 of 200).
 
 ## Repository layout
 
@@ -67,8 +71,8 @@ agentic-text2sql-study/
   make_rest_set.py       builds the other 248 scorable Mini-Dev questions (full-496 extension)
   rq2_cases.py           dumps RQ2 cases for qualitative analysis
   run_minidev_*.ps1      exact commands for each backbone's experiments
-                         (v1 = GPT-4o, haiku, sonnet, sol; ext = extra agents + full Mini-Dev
-                         on Haiku/Sonnet)
+                         (v1 = GPT-4o, haiku, sonnet, sol; ext = extra agents on Haiku/Sonnet/Sol
+                         + full Mini-Dev on Haiku/Sonnet)
   tool_use_*.py          a second task (tool use) for the harness; not part of the paper
   results/               every run: <run_id>.jsonl (one record per question) + _meta.json
   paper/                 LaTeX source, bibliography, figure
@@ -111,11 +115,11 @@ python bird_eval_report.py --dataset bird_minidev --run_tag minidev_trial50,mini
     --questions_file results/question_set_minidev_v1.json --part random
 python bird_eval_report.py --dataset bird_minidev --run_tag haiku_v1,haiku_ext_v1 \
     --questions_file results/question_set_minidev_v1.json --part random
-#   (repeat with --run_tag sonnet_v1,sonnet_ext_v1 and sol_v1 for the other backbones)
+#   (repeat with --run_tag sonnet_v1,sonnet_ext_v1 and sol_v1,sol_ext_v1 for the other backbones)
 # RQ2 table and repair statistics
 python paper_stats.py
 python paper_stats.py anthropic:claude-haiku-5-5 haiku_v1,haiku_ext_v1 baseline,self_correction,schema_linking,decompose_verify
-python paper_stats.py gpt-6.2-sol sol_v1 baseline,decompose_verify
+python paper_stats.py gpt-6.2-sol sol_v1,sol_ext_v1 baseline,self_correction,schema_linking,decompose_verify
 python paper_stats.py anthropic:claude-sonnet-5-5 sonnet_v1,sonnet_ext_v1 baseline,self_correction,schema_linking,decompose_verify
 # Format-tolerant sensitivity analysis, then Figures 1-2
 python rescore_lenient.py
@@ -127,7 +131,8 @@ python full_minidev_stats.py
 **Re-running the experiments (costs money).** The exact commands are in
 `agentic-text2sql-study/run_minidev_*.ps1`: GPT-4o (`v1`, about $10 at list prices), GPT-6.2 Sol
 (`sol`, about $4.30), Claude Haiku 5.5 (`haiku`, about $0.50), Claude Sonnet 5.5 (`sonnet`, about
-$7.70), and the extension runs (`ext haiku`, about $0.75; `ext sonnet`, about $11.90). Every run
+$7.70), and the extension runs (`ext haiku`, about $0.75; `ext sonnet`, about $11.90; `ext sol`,
+about $2.60). Every run
 takes a hard `--budget_usd` cap and stops cleanly when it is reached.
 Results will differ slightly from ours: API models are not fully deterministic.
 

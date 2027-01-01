@@ -1,7 +1,9 @@
 % ============================================================================
-% DRAFT v4 — all four agents on Haiku/Sonnet 5.5; full Mini-Dev extension for
+% DRAFT v5 — all four agents on all four backbones (self_correction/schema_linking on
+% GPT-6.2 Sol: runs of 2026-12-31, tag sol_ext_v1); full Mini-Dev extension for
 % baseline/decompose_verify on Haiku/Sonnet (runs of 2026-12-22); claim revised from
-% "artifacts explain the gains" to "artifacts inflate the gains".
+% "artifacts explain the gains" to "artifacts inflate the gains" (v4). The 51
+% result-changing question ids are pinned in results/result_changing_ids_minidev.json.
 % Plain `article` so it compiles anywhere. Move into the venue template when chosen.
 %
 %   \todo{...}   — missing content. Never replace with an estimate.
@@ -126,8 +128,9 @@ measurement artifacts rather than better reasoning:
     decompose--verify retains about 3 points on Sonnet~5.5 after the format
     correction, at 3.7$\times$ the cost; the estimate is significant only under
     corrected labels (\S\ref{sec:full}). On the other three backbones no
-    pipeline significantly improves accuracy, and execution-triggered repair is
-    nearly inert because failures are almost all semantic (\S\ref{sec:rq1}).
+    pipeline significantly improves accuracy, and execution-triggered repair
+    fires on at most 5 of 200 questions because failures are almost all
+    semantic (\S\ref{sec:rq1}).
 \end{enumerate}
 We release an open harness with budget-capped, per-question cost accounting
 and all outputs at \url{https://github.com/maithili232/text2sql}.
@@ -260,7 +263,11 @@ Two uncorrected gold queries exceed the timeout and are excluded, leaving
 496.\footnote{One corrected gold query (question 347) takes about 17\,s, close to
 the 30\,s limit. Because the result-changing set is recomputed by executing gold
 queries, a heavily loaded machine can drop it from the 51; our released
-statistics use all 51.}
+statistics use all 51. The recomputation also depends on the date: both gold
+queries for question 1031 compute ages from the current date, and they return
+the same result through 31 December 2026 (UTC) but not after. All predictions
+were scored while they agreed, so we pin the 51 as computed then (released with
+our outputs).}
 
 \paragraph{Question set.} To fit a fixed budget we evaluate 248 questions: a
 random 200, stratified to Mini-Dev's difficulty mix (59 simple, 100 moderate,
@@ -281,8 +288,7 @@ primary RQ1 sample.
 \begin{itemize}
   \item \textbf{GPT-4o} (OpenAI, \texttt{gpt-4o} as served in December 2026
     \verify{snapshot}), temperature 0: all four agents.
-  \item \textbf{GPT-6.2 Sol} (OpenAI, \texttt{gpt-6.2-sol}): \agent{baseline} and
-    \agent{decompose\_verify}.
+  \item \textbf{GPT-6.2 Sol} (OpenAI, \texttt{gpt-6.2-sol}): all four agents.
   \item \textbf{Claude Haiku 5.5} (Anthropic, \texttt{claude-haiku-5-5}):
     all four agents; \agent{baseline} and \agent{decompose\_verify} also on the
     full Mini-Dev.
@@ -303,10 +309,11 @@ runs once, under a hard per-run budget cap. GPT-4o results for 50 of the random
 GPT-4o \agent{decompose\_verify} run reached its cap after 189 of its 198 new
 questions; the remaining 9 were run separately with identical settings. The
 \agent{self\_correction} and \agent{schema\_linking} runs on Haiku~5.5 and
-Sonnet~5.5 and the full Mini-Dev extension were run a week after the other runs
-with unchanged code, after a 5-question smoke test.
+Sonnet~5.5 and the full Mini-Dev extension were run a week after the other runs,
+and those on GPT-6.2 Sol sixteen days after, each with unchanged code and after a
+5-question smoke test.
 Estimated API spend at list prices was about \$9.80 (GPT-4o, excluding the
-pilot, which predates cost logging), \$4.30 (GPT-6.2 Sol), \$1.25 (Haiku~5.5),
+pilot, which predates cost logging), \$6.85 (GPT-6.2 Sol), \$1.25 (Haiku~5.5),
 and \$19.60 (Sonnet~5.5).
 \verify{reconcile with billing pages}
 
@@ -340,9 +347,11 @@ Backbone & Agent & Simp. & Mod. & Chal. & Overall [95\% CI] & $\Delta$ [95\% CI]
  & \agent{schema\_linking}   & 76.3 & 73.0 & 61.0 & 71.5 [64.9, 77.3] & $+0.5$ [$-4.0$, $+5.0$] & 11/10 & 1.00 & $+0.5$ & .0072 \\
  & \agent{decompose\_verify} & 78.0 & 70.0 & 53.7 & 69.0 [62.3, 75.0] & $-2.0$ [$-7.5$, $+3.5$] & 13/17 & 1.00 & $-2.0$ & .0248 \\
 \midrule
-\multirow{2}{*}{GPT-6.2 Sol}
+\multirow{4}{*}{GPT-6.2 Sol}
  & \agent{baseline}          & 88.1 & 79.0 & 75.6 & 81.0 [75.0, 85.8] & ---                     & ---   & ---  & ---    & .0041 \\
- & \agent{decompose\_verify} & 88.1 & 82.0 & 73.2 & 82.0 [76.1, 86.7] & $+1.0$ [$-3.0$, $+5.0$] & 9/7   & 0.80 & $+1.0$ & .0132 \\
+ & \agent{self\_correction}  & 86.4 & 84.0 & 75.6 & 83.0 [77.2, 87.6] & $+2.0$ [$-1.5$, $+5.5$] & 9/5   & 1.00 & $+2.0$ & .0043 \\
+ & \agent{schema\_linking}   & 88.1 & 84.0 & 70.7 & 82.5 [76.6, 87.1] & $+1.5$ [$-2.5$, $+5.5$] & 10/7  & 1.00 & $+1.5$ & .0060 \\
+ & \agent{decompose\_verify} & 88.1 & 82.0 & 73.2 & 82.0 [76.1, 86.7] & $+1.0$ [$-3.0$, $+5.0$] & 9/7   & 1.00 & $+1.0$ & .0132 \\
 \midrule
 \multirow{4}{*}{Haiku 5.5}
  & \agent{baseline}          & 84.7 & 77.0 & 68.3 & 77.5 [71.2, 82.7] & ---                     & ---   & ---  & ---    & .0004 \\
@@ -385,8 +394,13 @@ are a format effect (\S\ref{sec:format}). \agent{decompose\_verify} costs
 anything to repair: on GPT-4o, \agent{self\_correction}'s fixer fired on 5 of 200
 questions and \agent{schema\_linking}'s on 1, because almost every failure
 executes but returns the wrong result (54 of 58 baseline failures). On Haiku~5.5
-each fixer fired once. Only on Sonnet~5.5 did they fire often (8 and 9 of 200),
-which is where the baseline produced unexecutable output (\S\ref{sec:format}).
+each fixer fired once. On GPT-6.2 Sol they fired on 5 and 4 questions, in every
+case a query that had timed out, and every rewrite was correct. The baseline's
+five timeouts account for 5 of \agent{self\_correction}'s 9 wins and 5 of
+\agent{schema\_linking}'s 10; on the remaining questions neither gains (4/5 and
+5/7). This is genuine repair, but too rare to matter. Only on Sonnet~5.5 did the
+fixers fire often (8 and 9 of 200), which is where the baseline produced
+unexecutable output (\S\ref{sec:format}).
 \agent{decompose\_verify} revised (or, rarely, repaired) its query on 67 of 200
 questions with GPT-4o but on only 15 (Haiku), 7 (Sol), and 4 (Sonnet), and on
 the questions where it intervened it was no more accurate than baseline (GPT-4o:
@@ -504,8 +518,10 @@ Backbone & Agent & Orig. & Corr. & Lost [95\% CI] & Orig. & Corr. & Lost [95\% C
  & \agent{schema\_linking}   & 50.6 & 39.8 & $+3.6$ [$-6.0$, $+13.3$] & 37.3 & 19.6 & $+5.9$ [$-7.8$, $+21.6$] \\
  & \agent{decompose\_verify} & \textbf{59.0} & 34.9 & $\mathbf{+16.9}$ [$+3.6$, $+31.3$] & \textbf{52.9} & 13.7 & $\mathbf{+27.5}$ [$+5.9$, $+49.0$] \\
 \midrule
-\multirow{2}{*}{GPT-6.2 Sol}
+\multirow{4}{*}{GPT-6.2 Sol}
  & \agent{baseline}          & 51.8 & 61.4 & ---                      & 29.4 & 45.1 & --- \\
+ & \agent{self\_correction}  & 54.2 & 56.6 & $+7.2$ [$-3.6$, $+19.3$] & 35.3 & 39.2 & $+11.8$ [$-5.9$, $+29.4$] \\
+ & \agent{schema\_linking}   & 49.4 & 59.0 & $0.0$ [$-8.4$, $+8.4$]   & 27.5 & 43.1 & $0.0$ [$-13.7$, $+13.7$] \\
  & \agent{decompose\_verify} & 43.4 & 55.4 & $-2.4$ [$-9.6$, $+3.6$]  & 23.5 & 43.1 & $-3.9$ [$-15.7$, $+5.9$] \\
 \midrule
 \multirow{4}{*}{Haiku 5.5}
@@ -544,8 +560,10 @@ questions. On the three current-generation backbones there is no such effect
 (Figure~\ref{fig:models}b): every interval spans zero, and
 \agent{decompose\_verify}'s point estimates have the opposite sign. Nor does the
 effect appear for \agent{self\_correction} or \agent{schema\_linking} on any
-backbone where they were run: their estimates range from $-2.0$ to $+7.8$ points,
-all with intervals spanning zero. GPT-6.2 Sol is notable in agreeing \emph{more} with the
+backbone: their estimates range from $-2.0$ to $+11.8$ points, all with intervals
+spanning zero. The largest, \agent{self\_correction} on GPT-6.2 Sol, rests on 17
+and 19 questions that it answers correctly under only one of the two gold sets,
+against 15 and 23 for its baseline. GPT-6.2 Sol is notable in agreeing \emph{more} with the
 corrected labels than with the original ones (baseline 29.4\% $\to$ 45.1\% on the
 51 questions).
 
@@ -647,7 +665,8 @@ GPT-4o's cost per question.
 addresses queries that fail to run, which modern models rarely produce; the
 failures that remain are semantic. The one backbone where repair helped,
 Sonnet~5.5, is the one where it was repairing format, and robust extraction does
-that at no model cost.
+that at no model cost. On GPT-6.2 Sol it rewrote every query that timed out, a
+real repair but one that changed 5 of 200 answers.
 
 % ----------------------------------------------------------------------------
 \section{Threats to Validity}
@@ -656,8 +675,7 @@ that at no model cost.
 \begin{itemize}
   \item \textbf{Minimal agents.} Our agents are lightweight instantiations of
     each family, not tuned reproductions of published systems; conclusions
-    concern mechanisms, not specific systems. \agent{self\_correction} and
-    \agent{schema\_linking} were not run on GPT-6.2 Sol.
+    concern mechanisms, not specific systems.
   \item \textbf{Different sampling settings.} GPT-4o runs at temperature 0; the
     reasoning models run at their default temperature and reasoning effort,
     which they require. Comparisons are within backbone, so this does not affect
@@ -674,8 +692,10 @@ that at no model cost.
   \item \textbf{Data-dependent extension.} The full Mini-Dev runs were added
     after seeing a borderline estimate on the random 200, and the residual gain
     they show is significant in one of three analyses (\S\ref{sec:full}); we
-    report all three. They were run a week after the main runs; a silent
-    provider-side model update in between cannot be excluded.
+    report all three. They were run a week after the main runs, and GPT-6.2
+    Sol's \agent{self\_correction} and \agent{schema\_linking} runs, added to
+    complete coverage, sixteen days after; a silent provider-side model update
+    in between cannot be excluded.
   \item \textbf{One run per configuration.} API models are not fully
     deterministic (Appendix~\ref{app:pilot}); we did not repeat runs.
   \item \textbf{Subset evaluation.} RQ1 uses 200 of 496 questions (all 496 for
@@ -715,8 +735,8 @@ run''. 90.8\% is outside the plan's $\pm$10-point difficulty check. Reconcile
 the plan and this sentence before submission.} Unlike synonym-based robustness tests~\citep{chang2023drspider}, this
 isolates memorized names rather than lexical variation.
 
-\paragraph{Broader coverage.} All pipelines on GPT-6.2 Sol and all questions on
-every configuration, repeated runs to
+\paragraph{Broader coverage.} All questions on every configuration, repeated
+runs to
 quantify run-to-run variance, other prompt formats (e.g.\ structured output for
 the generator, which would remove format failures by construction), and harder
 benchmarks such as Spider~2.0~\citep{lei2025spider2}.
@@ -738,7 +758,7 @@ should be interpreted with corresponding care.
 
 \section*{Limitations}
 One benchmark family (BIRD), English only, SQLite only; four backbones, one run
-each; two of four pipelines tested on three backbones only; minimal pipelines;
+each; the full Mini-Dev on two backbones only; minimal pipelines;
 costs at list prices at one point in time; no control for possible memorization
 of BIRD (see Future Work).
 

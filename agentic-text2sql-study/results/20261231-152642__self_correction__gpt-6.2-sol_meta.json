@@ -1,0 +1,42 @@
+{
+  "run_id": "20261231-152642__self_correction__gpt-6.2-sol",
+  "run_batch": "20261231-152642",
+  "run_tag": "smoke_ext_sol_v1",
+  "agent": "self_correction",
+  "model": "gpt-6.2-sol",
+  "task": "text2sql",
+  "dataset": "bird_minidev",
+  "n": 5,
+  "seed": 42,
+  "stratified": false,
+  "db_id_filter": null,
+  "started_at": "2026-12-31T15:26:13",
+  "finished_at": "2026-12-31T15:26:42",
+  "accuracy_by_difficulty": {
+    "moderate": {
+      "correct": 2,
+      "total": 3
+    },
+    "challenging": {
+      "correct": 1,
+      "total": 2
+    }
+  },
+  "overall_accuracy": 0.6,
+  "overall_correct": 3,
+  "overall_total": 5,
+  "jsonl_file": "20261231-152642__self_correction__gpt-6.2-sol.jsonl",
+  "question_set": "question_set_smoke5.json:all",
+  "input_tokens": 8263,
+  "output_tokens": 544,
+  "est_cost_usd": 0.022,
+  "price_per_mtok": [
+    2.0,
+    10.0
+  ],
+  "stopped_early": false,
+  "refusals": 0,
+  "overall_accuracy_original_gold": 0.6,
+  "overall_correct_original_gold": 3,
+  "meta_file": "20261231-152642__self_correction__gpt-6.2-sol_meta.json"
+}

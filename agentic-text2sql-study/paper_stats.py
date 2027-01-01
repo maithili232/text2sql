@@ -52,7 +52,14 @@ def boot_ci(values: list[float], iters: int = ITERS, seed: int = 0) -> tuple[flo
     return sum(values) / n, stats[int(0.025 * iters)], stats[int(0.975 * iters) - 1]
 
 
-def result_changing_ids() -> set[str]:
+PINNED_CHANGING = RESULTS_DIR / "result_changing_ids_minidev.json"
+
+
+def result_changing_ids(recompute: bool = False) -> set[str]:
+    """The 51 result-changing questions. Read from the pinned file by default: recomputing
+    executes gold queries, and question 1031's depend on the current date (see the file)."""
+    if PINNED_CHANGING.exists() and not recompute:
+        return set(json.loads(PINNED_CHANGING.read_text(encoding="utf-8"))["ids"])
     pool = TASKS["text2sql"].load_dataset(DATASETS["bird_minidev"])
     ids = set()
     for it in pool:

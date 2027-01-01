@@ -1,0 +1,4 @@
+{
+  "description": "The 51 corrected Mini-Dev questions whose corrected gold result differs from the original gold result, as computed when the runs were scored (December 2026). Pinned because recomputing it is clock-dependent: question 1031's gold queries compute ages from DATETIME()/'now' (UTC), and the two gold queries agree or disagree depending on the current date (they agree through 2026-12-31 UTC and differ from 2027-01-01 UTC). It excludes 1031 to match the records, which were all scored while the two gold results agreed.",
+  "ids": ["11", "23", "24", "36", "37", "41", "48", "50", "83", "125", "128", "159", "194", "212", "260", "281", "347", "349", "402", "557", "640", "671", "683", "694", "726", "736", "744", "750", "773", "791", "794", "829", "880", "892", "928", "930", "937", "955", "1011", "1028", "1032", "1068", "1115", "1149", "1166", "1241", "1376", "1387", "1422", "1529", "1531"]
+}

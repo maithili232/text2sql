@@ -1,5 +1,6 @@
 """
-Strict vs format-tolerant paired comparisons for the Claude backbones. No API calls.
+Strict vs format-tolerant paired comparisons for GPT-6.2 Sol and the Claude backbones
+(full-Mini-Dev comparisons for the Claude backbones only). No API calls.
 
   - random 200: every pipeline vs baseline (Table 1, Delta_tol column; Holm within backbone)
   - new 248 / full 496: decompose_verify vs baseline (Table 2, Sec. "Robustness: the full Mini-Dev")
@@ -23,9 +24,11 @@ V1 = json.loads((RESULTS_DIR / "question_set_minidev_v1.json").read_text(encodin
 REST = json.loads((RESULTS_DIR / "question_set_minidev_rest.json").read_text(encoding="utf-8"))
 LEN = json.loads((RESULTS_DIR / "lenient_rescore.json").read_text(encoding="utf-8"))
 CFG = {
+    "gpt-6.2-sol": {"sol_v1", "sol_ext_v1"},
     "anthropic:claude-haiku-5-5": {"haiku_v1", "haiku_ext_v1", "haiku_rest_v1"},
     "anthropic:claude-sonnet-5-5": {"sonnet_v1", "sonnet_ext_v1", "sonnet_rest_v1"},
 }
+FULL_MINIDEV = {"anthropic:claude-haiku-5-5", "anthropic:claude-sonnet-5-5"}  # have the rest-set runs
 PIPELINES = ["self_correction", "schema_linking", "decompose_verify"]
 
 
@@ -82,6 +85,8 @@ def main() -> None:
     for model in CFG:
         R = {a: recs(model, a) for a in ["baseline"] + PIPELINES}
         compare(model, R, PIPELINES, rand, "random 200")
+        if model not in FULL_MINIDEV:
+            continue
         compare(model, R, ["decompose_verify"], rest, "new 248")
         compare(model, R, ["decompose_verify"], full, "full 496", keys=("correct", "correct_original_gold"))
         compare(model, R, ["decompose_verify"], [q for q in full if q not in corrected], "full 496 minus corrected")

@@ -1,0 +1,46 @@
+{
+  "run_id": "20261231-161423__schema_linking__gpt-6.2-sol",
+  "run_batch": "20261231-161423",
+  "run_tag": "sol_ext_v1",
+  "agent": "schema_linking",
+  "model": "gpt-6.2-sol",
+  "task": "text2sql",
+  "dataset": "bird_minidev",
+  "n": 248,
+  "seed": 42,
+  "stratified": false,
+  "db_id_filter": null,
+  "started_at": "2026-12-31T15:49:29",
+  "finished_at": "2026-12-31T16:14:23",
+  "accuracy_by_difficulty": {
+    "simple": {
+      "correct": 55,
+      "total": 67
+    },
+    "moderate": {
+      "correct": 101,
+      "total": 128
+    },
+    "challenging": {
+      "correct": 36,
+      "total": 53
+    }
+  },
+  "overall_accuracy": 0.7741935483870968,
+  "overall_correct": 192,
+  "overall_total": 248,
+  "jsonl_file": "20261231-161423__schema_linking__gpt-6.2-sol.jsonl",
+  "question_set": "question_set_minidev_v1.json:all",
+  "input_tokens": 626275,
+  "output_tokens": 24184,
+  "est_cost_usd": 1.4944,
+  "price_per_mtok": [
+    2.0,
+    10.0
+  ],
+  "stopped_early": false,
+  "refusals": 0,
+  "overall_accuracy_original_gold": 0.7419354838709677,
+  "overall_correct_original_gold": 184,
+  "meta_file": "20261231-161423__schema_linking__gpt-6.2-sol_meta.json"
+}
