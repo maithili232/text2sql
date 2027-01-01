@@ -1,8 +1,10 @@
 # Do Agentic Text-to-SQL Pipelines Help?
 
 Code, data, and per-question outputs for **"Do Agentic Text-to-SQL Pipelines Help? Label Noise and
-Output Format Inflate the Gains: A Controlled Four-Model Study on BIRD"** (paper source in
-[`agentic-text2sql-study/paper/`](agentic-text2sql-study/paper/)).
+Output Format Inflate the Gains: A Controlled Four-Model Study on BIRD"**.
+
+**Paper:** [PDF](agentic-text2sql-study/paper/paper.pdf) · LaTeX source in
+[`agentic-text2sql-study/paper/`](agentic-text2sql-study/paper/) · arXiv: coming soon
 
 We compare text-to-SQL pipeline architectures with the backbone model held fixed, on four backbones
 (GPT-4o, GPT-6.2 Sol, Claude Haiku 5.5, Claude Sonnet 5.5). Every prediction is scored against both

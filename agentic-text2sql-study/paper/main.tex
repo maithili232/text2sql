@@ -1,20 +1,3 @@
-% ============================================================================
-% DRAFT v5 — all four agents on all four backbones (self_correction/schema_linking on
-% GPT-6.2 Sol: runs of 2026-12-31, tag sol_ext_v1); full Mini-Dev extension for
-% baseline/decompose_verify on Haiku/Sonnet (runs of 2026-12-22); claim revised from
-% "artifacts explain the gains" to "artifacts inflate the gains" (v4). The 51
-% result-changing question ids are pinned in results/result_changing_ids_minidev.json.
-% Plain `article` so it compiles anywhere. Move into the venue template when chosen.
-%
-%   \todo{...}   — missing content. Never replace with an estimate.
-%
-% Every number comes from results/ via:
-%   python bird_eval_report.py ...   (Table 1 per backbone; see README)
-%   python paper_stats.py [model tags agents]      (Table 3, repair-stage statistics)
-%   python rescore_lenient.py                      (format-tolerant sensitivity analysis)
-%   python full_minidev_stats.py                   (Table 1 tolerant deltas, Table 2, Sec. 4.3)
-%   python make_fig_cost.py                        (Figures 1-2; prints all plotted values)
-% ============================================================================
 \documentclass[11pt]{article}
 
 \usepackage[margin=1in]{geometry}
@@ -30,7 +13,6 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage[numbers,sort&compress]{natbib}
 
-\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 \newcommand{\EX}{\textsc{EX}}
 \newcommand{\agent}[1]{\texttt{#1}}
 
@@ -44,7 +26,6 @@
 \begin{document}
 \maketitle
 
-% ----------------------------------------------------------------------------
 \begin{abstract}
 LLM-based text-to-SQL systems increasingly wrap a base model in agentic
 pipelines---schema linking, execution-guided self-correction, and
@@ -74,7 +55,6 @@ question sets, and all per-question outputs at
 \url{https://github.com/maithili232/text2sql}.
 \end{abstract}
 
-% ----------------------------------------------------------------------------
 \section{Introduction}
 \label{sec:intro}
 
@@ -133,7 +113,6 @@ measurement artifacts rather than better reasoning:
 We release an open harness with budget-capped, per-question cost accounting
 and all outputs at \url{https://github.com/maithili232/text2sql}.
 
-% ----------------------------------------------------------------------------
 \section{Related Work}
 \label{sec:related}
 
@@ -168,7 +147,6 @@ identifies a complementary source of false \emph{negatives}. Harder successors
 such as Spider~2.0~\citep{lei2025spider2} and BIRD-Interact~\citep{birdinteract2026}
 move toward enterprise and interactive settings.
 
-% ----------------------------------------------------------------------------
 \section{Method}
 \label{sec:method}
 
@@ -243,7 +221,6 @@ correction~\citep{holm1979simple} within each backbone. For RQ2 we bootstrap the
 per-question interaction $[A_{\text{orig}}-B_{\text{orig}}]-[A_{\text{corr}}-B_{\text{corr}}]$
 (agent $A$, baseline $B$). RQ2 intervals are not corrected for multiplicity.
 
-% ----------------------------------------------------------------------------
 \section{Experimental Setup}
 \label{sec:setup}
 
@@ -313,7 +290,6 @@ Estimated API spend at list prices was about \$9.80 (GPT-4o, excluding the
 pilot, which predates cost logging), \$6.85 (GPT-6.2 Sol), \$1.25 (Haiku~5.5),
 and \$19.60 (Sonnet~5.5).
 
-% ----------------------------------------------------------------------------
 \section{Results}
 \label{sec:results}
 
@@ -632,7 +608,6 @@ pipeline \emph{gained} by following hints that shared the original gold's error;
 here all models \emph{lose} by following hints that contradict the corrected
 gold.
 
-% ----------------------------------------------------------------------------
 \section{Discussion}
 
 \paragraph{Pipeline gains are easy to mismeasure.} Under the standard
@@ -663,7 +638,6 @@ Sonnet~5.5, is the one where it was repairing format, and robust extraction does
 that at no model cost. On GPT-6.2 Sol it rewrote every query that timed out, a
 real repair but one that changed 5 of 200 answers.
 
-% ----------------------------------------------------------------------------
 \section{Threats to Validity}
 \label{sec:threats}
 
@@ -708,7 +682,6 @@ real repair but one that changed 5 of 200 answers.
     could change the value of schema linking.
 \end{itemize}
 
-% ----------------------------------------------------------------------------
 \section{Future Work}
 
 \paragraph{Memorization.} BIRD's databases, questions, and gold SQL are public,
@@ -731,7 +704,6 @@ quantify run-to-run variance, other prompt formats (e.g.\ structured output for
 the generator, which would remove format failures by construction), and harder
 benchmarks such as Spider~2.0~\citep{lei2025spider2}.
 
-% ----------------------------------------------------------------------------
 \section{Conclusion}
 
 With the backbone held fixed, the agentic pipelines we tested produced no
@@ -753,14 +725,13 @@ costs at list prices at one point in time; no control for possible memorization
 of BIRD (see Future Work).
 
 \section*{Use of AI Assistants}
-\todo{Disclose per the venue's policy how AI assistants were used (code, analysis,
-drafting, the draft RQ2 labels), and confirm all claims were checked by the
-authors. Check the venue's rules before submission.}
+AI assistants were used in writing code, analysis, and drafting, including first
+drafts of the RQ2 case categories and of the labels for questions every backbone
+fails. All results were checked by the author.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
 
-% ----------------------------------------------------------------------------
 \appendix
 
 \section{Prompts}
