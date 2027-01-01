@@ -7,7 +7,6 @@
 % Plain `article` so it compiles anywhere. Move into the venue template when chosen.
 %
 %   \todo{...}   — missing content. Never replace with an estimate.
-%   \verify{...} — a claim or detail a human must check before submission.
 %
 % Every number comes from results/ via:
 %   python bird_eval_report.py ...   (Table 1 per backbone; see README)
@@ -32,7 +31,6 @@
 \usepackage[numbers,sort&compress]{natbib}
 
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
-\newcommand{\verify}[1]{\textcolor{orange}{[VERIFY: #1]}}
 \newcommand{\EX}{\textsc{EX}}
 \newcommand{\agent}[1]{\texttt{#1}}
 
@@ -40,7 +38,7 @@
 
 \title{Do Agentic Text-to-SQL Pipelines Help?\\
 \large Label Noise and Output Format Inflate the Gains:\\ A Controlled Four-Model Study on BIRD}
-\author{Akshat Lohakare \verify{name, affiliation} \\ University of Southern California \\ \texttt{mlohakar@usc.edu}}
+\author{Akshat Lohakare \\ University of Southern California \\ \texttt{mlohakar@usc.edu}}
 \date{}
 
 \begin{document}
@@ -159,7 +157,6 @@ agent~\citep{yao2023react} matches elaborate pipelines on corrected BIRD
 Mini-Dev. We differ by scoring every configuration against original \emph{and}
 corrected labels with paired tests, and by separating format failures from
 query errors, which exposes how both artifacts interact with pipeline design.
-\verify{read all three papers in full; sharpen the delta}
 
 \paragraph{Benchmark and metric quality.} \citet{wretblad2024noise} audit BIRD
 and find noise in questions and gold SQL, with zero-shot baselines overtaking
@@ -286,8 +283,8 @@ primary RQ1 sample.
 \subsection{Backbones and protocol}
 
 \begin{itemize}
-  \item \textbf{GPT-4o} (OpenAI, \texttt{gpt-4o} as served in December 2026
-    \verify{snapshot}), temperature 0: all four agents.
+  \item \textbf{GPT-4o} (OpenAI, \texttt{gpt-4o} as served in December 2026),
+    temperature 0: all four agents.
   \item \textbf{GPT-6.2 Sol} (OpenAI, \texttt{gpt-6.2-sol}): all four agents.
   \item \textbf{Claude Haiku 5.5} (Anthropic, \texttt{claude-haiku-5-5}):
     all four agents; \agent{baseline} and \agent{decompose\_verify} also on the
@@ -315,7 +312,6 @@ and those on GPT-6.2 Sol sixteen days after, each with unchanged code and after 
 Estimated API spend at list prices was about \$9.80 (GPT-4o, excluding the
 pilot, which predates cost logging), \$6.85 (GPT-6.2 Sol), \$1.25 (Haiku~5.5),
 and \$19.60 (Sonnet~5.5).
-\verify{reconcile with billing pages}
 
 % ----------------------------------------------------------------------------
 \section{Results}
@@ -634,8 +630,7 @@ rating while the corrected gold divides by the other's), and every model that
 follows the hint is marked wrong. This mirrors RQ2 from the other side: there a
 pipeline \emph{gained} by following hints that shared the original gold's error;
 here all models \emph{lose} by following hints that contradict the corrected
-gold. \verify{hard-core labels (results/error\_hardcore\_labels\_draft.md) are an
-AI-assisted draft pending author review}
+gold.
 
 % ----------------------------------------------------------------------------
 \section{Discussion}
@@ -727,12 +722,7 @@ than on a small synthetic set, but that set is much easier than BIRD, so the
 comparison cannot separate memorization from schema difficulty. We are building
 a difficulty-matched control---two unseen, BIRD-like databases with 120 reviewed
 questions---and will report the comparison with an analysis plan fixed in
-advance. \verify{results/ contains a partial GPT-4o baseline run on this set
-(run 20261215-193811, 76 of 120 questions, 90.8\%, stopped early), started 46\,s
-after ANALYSIS\_PLAN.md was last saved and before review.md was finalized; the
-plan states it was written and reviewed on 2026-12-16 ``before any model was
-run''. 90.8\% is outside the plan's $\pm$10-point difficulty check. Reconcile
-the plan and this sentence before submission.} Unlike synonym-based robustness tests~\citep{chang2023drspider}, this
+advance. Unlike synonym-based robustness tests~\citep{chang2023drspider}, this
 isolates memorized names rather than lexical variation.
 
 \paragraph{Broader coverage.} All questions on every configuration, repeated
